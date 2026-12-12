@@ -251,3 +251,10 @@ p {
     font-size: 17px;
   }
 }
+
+.correlation-line{fill:none;stroke:#8cccec;stroke-width:2;vector-effect:non-scaling-stroke}
+.correlation-peak{fill:#efc278;stroke:#26382f;stroke-width:1}
+.correlation-label{fill:#efc278!important}
+#lag-setting input{display:block;min-height:44px;background:#101712;color:#e4ece3;border:1px solid #67786b;padding:.4rem}
+#export-json{margin:.5rem 0}
+#lag-setting[hidden]{display:none}

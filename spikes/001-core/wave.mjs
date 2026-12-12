@@ -125,3 +125,48 @@ export function analyseSpectrum(samples, {sampleRateHz, maxSamples = 2048} = {})
     sampleRateHz, frequencyStepHz: sampleRateHz / count, bin,
     frequencyHz: bin * sampleRateHz / count};
 }
+
+
+// Bounded sample-delay comparison for the two separated stereo channels.
+// Positive lag means that the right channel appears later in sample order.
+export function compareChannels(parsed,{maxLag=64,maxSamples=2048}={}) {
+ if(!parsed||!Array.isArray(parsed.channels)||parsed.channels.length!==2)throw new TypeError('Bounded comparison requires two separated stereo channels.');
+ if(!Number.isFinite(parsed.sampleRateHz)||parsed.sampleRateHz<=0)throw new RangeError('A positive sample rate is required for stereo comparison.');
+ if(!Number.isInteger(maxSamples)||maxSamples<4||maxSamples>2048)throw new RangeError('Comparison samples must be an integer from 4 to 2048.');
+ if(!Number.isInteger(maxLag)||maxLag<1||maxLag>512)throw new RangeError('Maximum lag must be an integer from 1 to 512 frames.');
+ const [rawLeft,rawRight]=parsed.channels;
+ if(!rawLeft||!rawRight||rawLeft.length!==rawRight.length)throw new TypeError('Stereo channels must have equal frame counts.');
+ boundedSamples(rawLeft);boundedSamples(rawRight);
+ if(rawLeft.length<4)throw new RangeError('At least four frames are required for stereo comparison.');
+ const available=Math.min(rawLeft.length,maxSamples),lagLimit=Math.min(maxLag,available-2);
+ const left=rawLeft.subarray?rawLeft.subarray(0,available):rawLeft.slice(0,available);
+ const right=rawRight.subarray?rawRight.subarray(0,available):rawRight.slice(0,available);
+ const scores=[];
+ let best=null;
+ for(let lag=-lagLimit;lag<=lagLimit;lag++){
+  const leftStart=Math.max(0,-lag),rightStart=leftStart+lag,count=available-Math.abs(lag);
+  // Online covariance keeps a truly constant channel at zero variance instead
+  // of turning a rounded mean-subtraction residue into a correlation.
+  let leftMean=left[leftStart],rightMean=right[rightStart],correlated=0,leftEnergy=0,rightEnergy=0;
+  for(let i=1;i<count;i++){
+   const l=left[leftStart+i],r=right[rightStart+i];
+   const deltaLeft=l-leftMean,deltaRight=r-rightMean;
+   leftMean+=deltaLeft/(i+1);rightMean+=deltaRight/(i+1);
+   correlated+=deltaLeft*(r-rightMean);
+   leftEnergy+=deltaLeft*(l-leftMean);rightEnergy+=deltaRight*(r-rightMean);
+  }
+  const denominator=Math.sqrt(leftEnergy*rightEnergy);
+  const correlation=denominator>0&&Number.isFinite(denominator)?Math.max(-1,Math.min(1,correlated/denominator)):null;
+  const score={lag,correlation,overlapCount:count};
+  scores.push(score);
+  if(correlation!==null&&(best===null||correlation>best.correlation+1e-12||(Math.abs(correlation-best.correlation)<=1e-12&&(Math.abs(lag)<Math.abs(best.lag)||(Math.abs(lag)===Math.abs(best.lag)&&lag<best.lag)))))best=score;
+ }
+ return {model:'mean-subtracted normalized cross-correlation on bounded overlapping frames',
+  status:best?'computed':'insufficient-signal-energy',inputOffset:0,analysedSamples:available,
+  maxLag:lagLimit,requestedMaxLag:maxLag,scores,
+  lagSamples:best?.lag??null,lagSeconds:best?best.lag/parsed.sampleRateHz:null,
+  correlation:best?.correlation??null,overlapCount:best?.overlapCount??null,
+  sampleRateHz:parsed.sampleRateHz,
+  positiveLagMeaning:'right channel is later in sample order',
+  tieBreak:'greater correlation, then smaller absolute lag, then smaller signed lag'};
+}
