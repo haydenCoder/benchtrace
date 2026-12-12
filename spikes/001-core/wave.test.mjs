@@ -47,3 +47,12 @@ test('a known periodic signal lands in the correct Hann DFT frequency bin',()=>{
 test('spectrum rejects one-sample input rather than returning a false frequency bin',()=>{
  assert.throws(()=>wave.analyseSpectrum(Float64Array.of(1),{sampleRateHz:256}),/at least two|samples/i);
 });
+
+test('channel analysis keeps stereo measurements separate and validates channel choice',()=>{
+ const bytes=pcm16([0,10000,0,-20000],512);bytes.writeUInt16LE(2,22);bytes.writeUInt16LE(4,32);bytes.writeUInt32LE(512*4,28);
+ const parsed=wave.parseWav(bytes),left=wave.analyseChannel(parsed,0),right=wave.analyseChannel(parsed,1);
+ assert.equal(left.channelIndex,0);assert.equal(right.channelIndex,1);
+ assert.equal(left.measurements.peak,0);assert.ok(right.measurements.peak>0);
+ assert.equal(left.sampleRateHz,512);assert.equal(right.sampleRateHz,512);
+ assert.throws(()=>wave.analyseChannel(parsed,2),/channel index|available/i);
+});

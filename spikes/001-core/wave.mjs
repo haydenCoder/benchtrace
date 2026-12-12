@@ -87,6 +87,17 @@ export function measureSamples(samples) {
   return {count: samples.length, mean: sum / samples.length, rms: Math.sqrt(squares / samples.length), peak};
 }
 
+export function analyseChannel(parsed, channelIndex, options = {}) {
+  if (!parsed || !Array.isArray(parsed.channels)) throw new TypeError('A parsed PCM WAV with separated channels is required.');
+  if (!Number.isInteger(channelIndex) || channelIndex < 0 || channelIndex >= parsed.channels.length) {
+    throw new RangeError('Channel index must identify an available channel.');
+  }
+  const samples=parsed.channels[channelIndex];
+  return {channelIndex,samples,sampleRateHz:parsed.sampleRateHz,
+    measurements:measureSamples(samples),
+    spectrum:analyseSpectrum(samples,{...options,sampleRateHz:parsed.sampleRateHz})};
+}
+
 export function analyseSpectrum(samples, {sampleRateHz, maxSamples = 2048} = {}) {
   boundedSamples(samples);
   if (samples.length < 2) throw new RangeError('At least two samples are required for a spectrum.');

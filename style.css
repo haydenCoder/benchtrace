@@ -108,7 +108,10 @@ input[type=file] {
   border-radius: 3px;
 }
 
-[role=status] {
+.channel-setting[hidden] { display: none; }
+.channel-setting { display: grid; gap: 0.4rem; margin-top: 0.9rem; color: #a7b5a9; font-size: 0.9rem; }
+.channel-setting select { width: 100%; min-height: 44px; padding: 0.4rem 0.5rem; border: 1px solid #67786b; border-radius: 3px; background: #101712; color: #e4ece3; font: inherit; }
+[role="status"] {
   margin: .8rem 0 0;
 }
 

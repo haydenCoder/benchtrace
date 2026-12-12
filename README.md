@@ -4,19 +4,19 @@ A static browser workbench for inspecting bounded integer-PCM WAV files. It read
 
 ## Current status
 
-Research prototype 0.1.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+Research prototype 0.2.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
 
 ## What works
 
 - Reads real RIFF/WAVE chunks instead of assuming a fixed 44-byte header.
 - Accepts mono/stereo integer PCM, unsigned 8-bit or signed little-endian 16-bit samples, with a 2 MiB input limit.
-- Normalizes channel 1 to full-scale-relative values and computes its mean, RMS, and peak magnitude.
+- Normalizes the selected channel to full-scale-relative values and computes its mean, RMS, and peak magnitude.
 - Draws the first waveform samples and a relative-power spectrum using a direct Hann-windowed DFT over a bounded power-of-two sample count, up to 2048 samples.
-- Reports a spectral peak bin and its derived frequency, excluding DC from the peak choice.
-- Exports the computed measurements and spectral bins locally as CSV.
+- Reports a spectral peak bin and its derived frequency, excluding DC from the peak choice. For stereo input, channel 1 is the default and a selector switches to channel 2 without re-reading or combining channels.
+- Exports the computed spectral bins locally as CSV, with the selected channel in the filename.
 - Rejects malformed or unsupported input with a visible error while keeping the last valid result.
 
-The bundled sample is a locally generated 1000 Hz, 16 kHz, 512-frame PCM16 waveform. Its spectral peak is 1000 Hz at bin 32 for the analysed block. These samples did not come from a microphone, radio, oscilloscope, or physical signal source.
+The bundled monaural sample is a locally generated 1000 Hz, 16 kHz, 512-frame PCM16 waveform. `stereo-two-tone.wav` is another deterministic fixture: left channel 1000 Hz at bin 32, right channel 500 Hz at bin 16. Its spectral peak is 1000 Hz at bin 32 for the analysed block. These samples did not come from a microphone, radio, oscilloscope, or physical signal source.
 
 ## Run and verify
 
@@ -31,7 +31,7 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/` and use **Use synthetic 1 kHz WAV** or select your own supported file. Serve over HTTP because the application imports ES modules; opening `index.html` with a `file://` URL is not the supported launch procedure.
 
-`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs seven node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, and invalid input.
+`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs eight node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, and invalid input.
 
 The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, and desktop/mobile layouts. Captures are in `docs/images/`. These browser checks are not included in the seven core unit-test count.
 
@@ -39,7 +39,7 @@ The live-page checks used real Chromium file selection, computed SVG output, an 
 
 This profile supports 16-byte or 18-byte PCM `fmt ` chunks, one data chunk, sample rates from 1 Hz to 384 kHz, and up to 256 RIFF chunks. It does not support arbitrary WAVE extensible/float/24-bit encodings. Protocol and parser limits are implementation bounds, not instrument specifications.
 
-The numeric samples are not volts, dBm, a calibrated amplitude trace, or antenna measurements. A dominant DFT bin is not exact frequency estimation for arbitrary signals. Waveform viewing is a short bounded view, not long-duration streaming. The prototype has no autosave, backend, radio control, microphone access, or offline-install/service-worker promise. Refresh resets unsaved state.
+The numeric samples are not volts, dBm, a calibrated amplitude trace, or antenna measurements. A dominant DFT bin is not exact frequency estimation for arbitrary signals. Waveform viewing is a short bounded view, not long-duration streaming. The prototype has no autosave, backend, radio control, microphone access, or offline-install/service-worker promise. A choice between channels is supported only after a valid PCM file has been parsed; the selector is disabled and hidden for mono input. Refresh resets unsaved state.
 
 ## Reference and provenance
 
