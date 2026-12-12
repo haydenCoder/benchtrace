@@ -170,3 +170,73 @@ export function compareChannels(parsed,{maxLag=64,maxSamples=2048}={}) {
   positiveLagMeaning:'right channel is later in sample order',
   tieBreak:'greater correlation, then smaller absolute lag, then smaller signed lag'};
 }
+
+// In-place radix-2 FFT for the bounded real-sample window transform.
+export function windowPowerRadix2(samples) {
+ boundedSamples(samples);
+ const size=samples.length;
+ if(size<16||size>2048||(size&(size-1))!==0) throw new RangeError('FFT input must contain a power-of-two number of samples from 16 to 2048.');
+ const real=Float64Array.from(samples),imaginary=new Float64Array(size);
+ for(let i=1,j=0;i<size;i+=1){
+  let bit=size>>>1;
+  while(bit!==0&&(j&bit)!==0){j^=bit;bit>>>=1;}
+  j^=bit;
+  if(i<j){const swap=real[i];real[i]=real[j];real[j]=swap;}
+ }
+ for(let length=2;length<=size;length*=2){
+  const half=length/2,angle=2*Math.PI/length;
+  const thetaReal=Math.cos(angle),thetaImaginary=-Math.sin(angle);
+  for(let start=0;start<size;start+=length){
+   let twiddleReal=1,twiddleImaginary=0;
+   for(let offset=0;offset<half;offset+=1){
+    const even=start+offset,odd=even+half;
+    const oddReal=real[odd]*twiddleReal-imaginary[odd]*twiddleImaginary;
+    const oddImaginary=real[odd]*twiddleImaginary+imaginary[odd]*twiddleReal;
+    real[odd]=real[even]-oddReal;imaginary[odd]=imaginary[even]-oddImaginary;
+    real[even]+=oddReal;imaginary[even]+=oddImaginary;
+    const nextTwiddleReal=twiddleReal*thetaReal-twiddleImaginary*thetaImaginary;
+    twiddleImaginary=twiddleReal*thetaImaginary+twiddleImaginary*thetaReal;
+    twiddleReal=nextTwiddleReal;
+   }
+  }
+ }
+ const powers=new Float64Array(size/2+1);
+ for(let bin=0;bin<powers.length;bin+=1) powers[bin]=real[bin]*real[bin]+imaginary[bin]*imaginary[bin];
+ return powers;
+}
+
+// Bounded windows use measured samples for RMS/mean subtraction. The final
+// partial window is padded for the transform, never for its measurements.
+export function analyseWindows(samples,{sampleRateHz,fftSize=512,windowCount=8}={}) {
+ boundedSamples(samples);
+ if(!Number.isFinite(sampleRateHz)||sampleRateHz<=0) throw new RangeError('A positive sample rate is required for window analysis.');
+ if(!Number.isInteger(fftSize)||fftSize<16||fftSize>2048||(fftSize&(fftSize-1))!==0) throw new RangeError('FFT size must be a power of two from 16 to 2048.');
+ if(!Number.isInteger(windowCount)||windowCount<1||windowCount>64) throw new RangeError('Window count must be an integer from 1 to 64.');
+ const available=Math.min(windowCount,Math.ceil(samples.length/fftSize));
+ const maximumStart=Math.max(0,samples.length-fftSize);
+ const starts=available===1?[0]:Array.from({length:available},(_,index)=>Math.floor(maximumStart*index/(available-1)));
+ const frequencyStepHz=sampleRateHz/fftSize;
+ const windows=starts.map((start,index)=>{
+  const end=Math.min(samples.length,start+fftSize),actual=Array.from(samples.slice(start,end));
+  const measurements=measureSamples(actual);
+  const weighted=new Float64Array(fftSize);
+  for(let i=0;i<fftSize;i+=1){
+   const weight=0.5-0.5*Math.cos(2*Math.PI*i/(fftSize-1));
+   weighted[i]=(i<actual.length?actual[i]-measurements.mean:0)*weight;
+  }
+  const powers=windowPowerRadix2(weighted);
+  let dominantBin=null,dominantPower=0;
+  for(let bin=1;bin<powers.length;bin+=1){
+   if(powers[bin]>dominantPower&&powers[bin]>1e-18){dominantPower=powers[bin];dominantBin=bin;}
+  }
+  return {index,startFrame:start,endFrameExclusive:end,actualSampleCount:actual.length,
+   paddedSampleCount:fftSize-actual.length,startTimeSeconds:start/sampleRateHz,endTimeSeconds:end/sampleRateHz,
+   measurements,frequencyStepHz,dominantBin,dominantFrequencyHz:dominantBin===null?null:dominantBin*frequencyStepHz,powers};
+ });
+ const completeInputCoverage=windows[0].startFrame===0&&windows[windows.length-1].endFrameExclusive===samples.length&&
+  windows.every((window,index)=>index===0||window.startFrame<=windows[index-1].endFrameExclusive);
+ return {model:'bounded Hann DFT windows with even frame-index spacing',sampleRateHz,fftSize,frequencyStepHz,
+  requestedWindowCount:windowCount,windowCount:windows.length,totalFrameCount:samples.length,
+  completeInputCoverage,transform:'Hann-weighted radix-2 FFT with direct-DFT equivalence tests; DC excluded from dominant-bin selection',
+  padding:'Zero padding only; measured-sample mean, RMS and peak values exclude padding.',windows};
+}

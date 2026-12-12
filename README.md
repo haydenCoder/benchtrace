@@ -4,7 +4,15 @@ A static browser workbench for inspecting bounded integer-PCM WAV files. It read
 
 ## Current status
 
-Research prototype 0.3.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+Research prototype 0.4.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+
+## 0.4.0 temporal analysis
+
+Hann-windowed temporal windows use a 512-frame radix-2 FFT, verified against the direct Hann DFT. RMS and mean use actual samples only; zero padding is explicit and is not treated as measured data. The UI offers 1, 2, 4, 8, 16 or 32 windows, while the bounded core accepts 1–64. Coverage is reported explicitly, including an intentionally partial one-window view.
+
+The `changing-tone-stereo.wav` fixture spans 1,024 frames with two 512-frame regions. Left changes from 1000 to 1500 Hz and right from 500 to 750 Hz. At 31.25 Hz temporal bin spacing, the peak bins are 32/48 and 16/24 respectively. Whole-record analysis is a separate 1,024-frame DFT, so the selected right channel reports 500 Hz at bin 32. All data is synthetic integer PCM, not measured RF.
+
+`benchtrace.prototype.4` exports temporal analysis and the selected channel. The real 42,548-byte JSON and 35,140-byte temporal CSV were checked bin-for-bin. The CSV has 514 data rows plus a header. A literal-line-separator defect was reproduced, fixed and downloaded again. Spectral and heat-map colour scales are labelled relative dB—not calibrated volts, dBm, field strength, microphone phase or RF occupancy.
 
 ## What works
 
@@ -34,9 +42,9 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/` and use **Open the software-test tone** or **Open the 3-sample-delay test** or select your own supported file. Serve over HTTP because the application imports ES modules; opening `index.html` with a `file://` URL is not the supported launch procedure.
 
-`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs ten node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, stereo channel selection, bounded correlation, constant-signal rejection, and invalid input.
+`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs thirteen node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, stereo channel selection, bounded correlation, constant-signal rejection, and invalid input.
 
-The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, stereo-delay comparison, the correct selected-channel waveform, actual CSV/JSON downloads with 512-point correlation data, invalid lag/WAV recovery, and desktop/mobile layouts. Captures are in `docs/images/`; real downloads are retained under `docs/evidence/`. These browser checks are not included in the ten core unit-test count.
+The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, stereo-delay comparison, the correct selected-channel waveform, actual CSV/JSON downloads with 512-point correlation data, invalid lag/WAV recovery, and desktop/mobile layouts. Captures are in `docs/images/`; real downloads are retained under `docs/evidence/`. These browser checks are not included in the thirteen core unit-test count; it also covers temporal transitions, partial-window/DC boundaries, and direct-DFT equivalence.
 
 ## Boundaries
 
