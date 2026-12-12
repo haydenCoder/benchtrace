@@ -1,0 +1,47 @@
+# Benchtrace
+
+A static browser workbench for inspecting bounded integer-PCM WAV files. It reads measurement files supplied by the user; it is not a microphone capture app or a radio receiver.
+
+## Current status
+
+Research prototype 0.1.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+
+## What works
+
+- Reads real RIFF/WAVE chunks instead of assuming a fixed 44-byte header.
+- Accepts mono/stereo integer PCM, unsigned 8-bit or signed little-endian 16-bit samples, with a 2 MiB input limit.
+- Normalizes channel 1 to full-scale-relative values and computes its mean, RMS, and peak magnitude.
+- Draws the first waveform samples and a relative-power spectrum using a direct Hann-windowed DFT over a bounded power-of-two sample count, up to 2048 samples.
+- Reports a spectral peak bin and its derived frequency, excluding DC from the peak choice.
+- Exports the computed measurements and spectral bins locally as CSV.
+- Rejects malformed or unsupported input with a visible error while keeping the last valid result.
+
+The bundled sample is a locally generated 1000 Hz, 16 kHz, 512-frame PCM16 waveform. Its spectral peak is 1000 Hz at bin 32 for the analysed block. These samples did not come from a microphone, radio, oscilloscope, or physical signal source.
+
+## Run and verify
+
+Requires Node.js 18 or newer for the tests and probe. No runtime packages or API keys are required.
+
+```sh
+npm ci
+npm test
+npm run probe
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/` and use **Use synthetic 1 kHz WAV** or select your own supported file. Serve over HTTP because the application imports ES modules; opening `index.html` with a `file://` URL is not the supported launch procedure.
+
+`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs seven node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, and invalid input.
+
+The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, and desktop/mobile layouts. Captures are in `docs/images/`. These browser checks are not included in the seven core unit-test count.
+
+## Boundaries
+
+This profile supports 16-byte or 18-byte PCM `fmt ` chunks, one data chunk, sample rates from 1 Hz to 384 kHz, and up to 256 RIFF chunks. It does not support arbitrary WAVE extensible/float/24-bit encodings. Protocol and parser limits are implementation bounds, not instrument specifications.
+
+The numeric samples are not volts, dBm, a calibrated amplitude trace, or antenna measurements. A dominant DFT bin is not exact frequency estimation for arbitrary signals. Waveform viewing is a short bounded view, not long-duration streaming. The prototype has no autosave, backend, radio control, microphone access, or offline-install/service-worker promise. Refresh resets unsaved state.
+
+## Reference and provenance
+
+- [McGill University's WAVE format reference](https://mmsp.ece.mcgill.ca/Documents/AudioFormats/WAVE/WAVE.html) informed RIFF chunk order, little-endian fields, and chunk padding; the implementation deliberately reads chunks rather than assuming a standard header length.
+- Development and review were tool-assisted. The numerical and browser claims here describe actual repository code and executed verification, not a purported hardware trial or AI-detector result.
