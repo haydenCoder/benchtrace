@@ -112,7 +112,7 @@
     "nativeDownloadByteIdenticalToRetainedArtifact": true,
     "screenshots": {
       "desktop": {
-        "path": "/Users/hayden/.hermes/cache/scratch/benchtrace05-final-validation/desktop.png",
+        "path": "docs/images/spectral-summary-desktop.png",
         "bytes": 390888,
         "width": 1280,
         "height": 2672
@@ -122,7 +122,7 @@
         "height": 546.296875
       },
       "mobile": {
-        "path": "/Users/hayden/.hermes/cache/scratch/benchtrace05-final-validation/mobile.png",
+        "path": "docs/images/spectral-summary-mobile.png",
         "bytes": 359961,
         "width": 390,
         "height": 4814
