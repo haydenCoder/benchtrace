@@ -1,0 +1,132 @@
+{
+  "scope": "Actual zero-based channel index 1 (displayed channel 2) selection and downloads; not physical radio measurements",
+  "source": "changing-tone-stereo.wav / locally generated two-region tone / channel 2",
+  "desktop": {
+    "source": "changing-tone-stereo.wav / locally generated two-region tone / channel 2",
+    "selected": "1",
+    "peaks": [
+      500,
+      750
+    ],
+    "centroids": [
+      500,
+      750
+    ],
+    "cells": 10,
+    "labels": 10,
+    "overlapCount": 1006
+  },
+  "mobile": {
+    "source": "changing-tone-stereo.wav / locally generated two-region tone / channel 2",
+    "selected": "1",
+    "peaks": [
+      500,
+      750
+    ],
+    "centroids": [
+      500,
+      750
+    ],
+    "cells": 10,
+    "labels": 10,
+    "overlapCount": 1006,
+    "viewport": {
+      "width": 390,
+      "client": 390,
+      "scroll": 390,
+      "tableClient": 329,
+      "tableScroll": 329
+    }
+  },
+  "layout390": {
+    "width": 390,
+    "row": "grid",
+    "client": 329,
+    "scroll": 329
+  },
+  "exportedJSONBytes": 44769,
+  "exportedAnalysisSchema": "benchtrace.prototype.5",
+  "csvBytes": 401,
+  "csvRows": [
+    {
+      "window_index": "0",
+      "start_frame": "0",
+      "end_frame_exclusive": "512",
+      "start_time_seconds": "0",
+      "end_time_seconds": "0.032",
+      "actual_frames": "512",
+      "padded_frames": "0",
+      "dominant_bin": "16",
+      "dominant_frequency_hz": "500",
+      "power_weighted_centroid_hz": "500.0000010786851",
+      "non_dc_power_normalized_adc_squared": "2207.3327988655537",
+      "frequency_step_hz": "31.25",
+      "status": "computed"
+    },
+    {
+      "window_index": "1",
+      "start_frame": "512",
+      "end_frame_exclusive": "1024",
+      "start_time_seconds": "0.032",
+      "end_time_seconds": "0.064",
+      "actual_frames": "512",
+      "padded_frames": "0",
+      "dominant_bin": "24",
+      "dominant_frequency_hz": "750",
+      "power_weighted_centroid_hz": "750.0000048198343",
+      "non_dc_power_normalized_adc_squared": "2207.3815850826945",
+      "frequency_step_hz": "31.25",
+      "status": "computed"
+    }
+  ],
+  "visualAnalysis": "Earlier full-page vision requests timed out. Current focused alignment-panel PNG reading confirmed the visible values, bounded-lag sample qualifier and explicit denial of detected physical delay/RF phase measurement, with no visible clipping or overlapping text. Focused visual reading is not physical measurement validation or whole-page approval.",
+  "overlapVerification": {
+    "workflow": "Bundled changing-tone example, then channel selector",
+    "schema": "benchtrace.prototype.5",
+    "source": "changing-tone-stereo.wav / locally generated two-region tone",
+    "selectedChannelIndex": 1,
+    "selectedChannelNumber": 2,
+    "alignment": {
+      "model": "mean-subtracted normalized cross-correlation on bounded overlapping frames",
+      "status": "computed",
+      "inputOffset": 0,
+      "analysedSamples": 1024,
+      "maxLag": 32,
+      "requestedMaxLag": 32,
+      "lagSamples": 18,
+      "lagSeconds": 0.001125,
+      "correlation": 0.009265273827758887,
+      "overlapCount": 1006,
+      "sampleRateHz": 16000,
+      "positiveLagMeaning": "right channel is later in sample order",
+      "tieBreak": "greater correlation, then smaller absolute lag, then smaller signed lag"
+    },
+    "visible": {
+      "at": 4,
+      "count": "1,006",
+      "text": "Best bounded lag\n+18 frames (1.1250 ms from sample rate)\nNormalized correlation\n0.00926527\nOverlap frame pairs at the peak\n1,006\nLag sign of the bounded comparison peak\nRight is later in this bounded sample comparison",
+      "summary": "Window 0, frames 0\u2013512, peak\n500.000 Hz (bin 16)\nPower-weighted centroid\n500.000 Hz\nWindow 1, frames 512\u20131024, peak\n750.000 Hz (bin 24)\nPower-weighted centroid\n750.000 Hz",
+      "source": "changing-tone-stereo.wav / locally generated two-region tone / channel 2"
+    },
+    "downloadBytes": 44769,
+    "nativeDownloadByteIdenticalToRetainedArtifact": true,
+    "screenshots": {
+      "desktop": {
+        "path": "/Users/hayden/.hermes/cache/scratch/benchtrace05-final-validation/desktop.png",
+        "bytes": 390888,
+        "width": 1280,
+        "height": 2672
+      },
+      "alignment": {
+        "width": 574.203125,
+        "height": 546.296875
+      },
+      "mobile": {
+        "path": "/Users/hayden/.hermes/cache/scratch/benchtrace05-final-validation/mobile.png",
+        "bytes": 359961,
+        "width": 390,
+        "height": 4814
+      }
+    }
+  }
+}

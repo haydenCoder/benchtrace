@@ -4,7 +4,7 @@ A static browser workbench for inspecting bounded integer-PCM WAV files. It read
 
 ## Current status
 
-Research prototype 0.4.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+Research prototype 0.5.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
 
 ## 0.4.0 temporal analysis
 
@@ -13,6 +13,18 @@ Hann-windowed temporal windows use a 512-frame radix-2 FFT, verified against the
 The `changing-tone-stereo.wav` fixture spans 1,024 frames with two 512-frame regions. Left changes from 1000 to 1500 Hz and right from 500 to 750 Hz. At 31.25 Hz temporal bin spacing, the peak bins are 32/48 and 16/24 respectively. Whole-record analysis is a separate 1,024-frame DFT, so the selected right channel reports 500 Hz at bin 32. All data is synthetic integer PCM, not measured RF.
 
 `benchtrace.prototype.4` exports temporal analysis and the selected channel. The real 42,548-byte JSON and 35,140-byte temporal CSV were checked bin-for-bin. The CSV has 514 data rows plus a header. A literal-line-separator defect was reproduced, fixed and downloaded again. Spectral and heat-map colour scales are labelled relative dB—not calibrated volts, dBm, field strength, microphone phase or RF occupancy.
+
+## 0.5.0 spectral summaries and portable output
+
+For each accepted temporal window, the summary reports the existing dominant non-DC bin and a power-weighted centroid: `sum(f_i * P_i) / sum(P_i)` across non-DC bins. The centroid uses the actual FFT powers and sample-rate-derived frequencies. Peaks and centroid are in Hz; dominant power and power sums are computed DFT quantities, not calibrated watts.
+
+Insufficient-energy windows return an explicit status and null peak/centroid rather than inventing a tone. Existing frame coverage, real-sample RMS/statistics, zero padding and permitted window bounds remain unchanged. Silent-window CSV peak/centroid fields are blank.
+
+The new `benchtrace-channel-N-spectral-window-summary.csv` download is emitted from the accepted temporal analysis. The JSON schema is `benchtrace.prototype.5`, with selected channel index 1 represented visibly and in exports as channel 2. Its `spectralSummary` object sits alongside the existing `windowAnalysis`, spectrum, measurements and bounded alignment data. The actual right-channel download has two rows with 500/750 Hz peaks and centroids. The retained 401-byte summary CSV and 44,769-byte report are in `docs/evidence/`, not synthetic hand-written export evidence.
+
+Temporal measurements become labelled record cards at 640 px and below; the original wide table remains above 640 px. At 390 px the table frame is 329 client / 329 scroll pixels, with all five fields labelled and visible. The longer 0 dB explanation is ordinary HTML text rather than a crowded SVG caption. A bounded correlation maximum is labelled **Best bounded lag**. Even a weak numerical peak is not presented as a detected physical delay. The visible **Overlap frame pairs at the peak** is **1,006** for the changing-tone stereo fixture, with correlation approximately **0.00926527**. It is only a bounded numerical comparison, not physical time or RF phase.
+
+`npm test` currently runs **20 cases** across numerical core behavior, UI wiring/serialization and responsive/bounded-value presentation. Browser verification covers right-channel 500/750 Hz summaries, a real summary CSV download, known synthetic sample delay, invalid-file retention and five widths. Screenshots are `docs/images/spectral-summary-desktop.png`, `spectral-summary-mobile.png` and `spectral-summary-panel.png`. `docs/evidence/spectral-summary-verification.json` records the actual DOM/export values. External focused/full-image visual analysis timed out; the record does not claim unavailable independent visual approval.
 
 ## What works
 
@@ -42,9 +54,9 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/` and use **Open the software-test tone** or **Open the 3-sample-delay test** or select your own supported file. Serve over HTTP because the application imports ES modules; opening `index.html` with a `file://` URL is not the supported launch procedure.
 
-`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs thirteen node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, stereo channel selection, bounded correlation, constant-signal rejection, and invalid input.
+`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs 20 node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, stereo channel selection, bounded correlation, constant-signal rejection, and invalid input.
 
-The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, stereo-delay comparison, the correct selected-channel waveform, actual CSV/JSON downloads with 512-point correlation data, invalid lag/WAV recovery, and desktop/mobile layouts. Captures are in `docs/images/`; real downloads are retained under `docs/evidence/`. These browser checks are not included in the thirteen core unit-test count; it also covers temporal transitions, partial-window/DC boundaries, and direct-DFT equivalence.
+The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, stereo-delay comparison, the correct selected-channel waveform, actual CSV/JSON downloads with 512-point correlation data, invalid lag/WAV recovery, and desktop/mobile layouts. Captures are in `docs/images/`; real downloads are retained under `docs/evidence/`. These browser checks are not included in the 20-test command; it also covers temporal transitions, partial-window/DC boundaries, and direct-DFT equivalence.
 
 ## Boundaries
 

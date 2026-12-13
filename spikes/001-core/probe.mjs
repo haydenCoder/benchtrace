@@ -1,5 +1,5 @@
 import {mkdir,writeFile} from 'node:fs/promises';
-import {parseWav,analyseChannel,compareChannels,analyseWindows} from './wave.mjs';
+import {parseWav,analyseChannel,compareChannels,analyseWindows,summarizeSpectralWindows} from './wave.mjs';
 
 // Deterministic software-test inputs, not recordings, microphones or RF measurements.
 const frames=512,sampleRate=16000;
@@ -40,4 +40,4 @@ const delayedParsed=parseWav(delayed),alignment=compareChannels(delayedParsed);
 console.log(JSON.stringify({source:'synthetic stereo with known sample-index shift; no acoustic measurement',frameCount:delayedParsed.frameCount,sampleRateHz:delayedParsed.sampleRateHz,lagSamples:alignment.lagSamples,lagSeconds:alignment.lagSeconds,correlation:alignment.correlation,overlapCount:alignment.overlapCount,analysedSamples:alignment.analysedSamples},null,2));
 
 const changingParsed=parseWav(changing);
-console.log(JSON.stringify({source:'synthetic stereo frequency transition, not recorded RF',bytes:changing.byteLength,channels:changingParsed.channels.map((channel,index)=>{const r=analyseWindows(channel,{sampleRateHz: sampleRate,fftSize:512,windowCount:2});return {channel:index+1,frequencies:r.windows.map(w=>w.dominantFrequencyHz),bins:r.windows.map(w=>w.dominantBin),completeInputCoverage:r.completeInputCoverage};})},null,2));
+console.log(JSON.stringify({source:'synthetic stereo frequency transition, not recorded RF',bytes:changing.byteLength,channels:changingParsed.channels.map((channel,index)=>{const r=analyseWindows(channel,{sampleRateHz: sampleRate,fftSize:512,windowCount:2});return {channel:index+1,frequencies:r.windows.map(w=>w.dominantFrequencyHz),bins:r.windows.map(w=>w.dominantBin),completeInputCoverage:r.completeInputCoverage,spectralSummary:summarizeSpectralWindows(r)};})},null,2));

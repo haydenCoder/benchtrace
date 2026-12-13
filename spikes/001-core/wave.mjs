@@ -240,3 +240,43 @@ export function analyseWindows(samples,{sampleRateHz,fftSize=512,windowCount=8}=
   completeInputCoverage,transform:'Hann-weighted radix-2 FFT with direct-DFT equivalence tests; DC excluded from dominant-bin selection',
   padding:'Zero padding only; measured-sample mean, RMS and peak values exclude padding.',windows};
 }
+
+// A discrete spectral centroid over computed bins excludes DC and is not a
+// calibrated frequency or electrical-power estimate.
+export function summarizeSpectrumPowers(powers,{frequencyStepHz}={}) {
+ if(!powers||!Number.isInteger(powers.length)||powers.length<1||powers.length>1025)throw new RangeError('A bounded nonempty power spectrum is required.');
+ if(!Number.isFinite(frequencyStepHz)||frequencyStepHz<=0)throw new RangeError('A positive frequency-bin width is required.');
+ const powerThreshold=1e-18;
+ let nonDcPower=0,weightedFrequency=0,dominantBin=null,dominantPower=0;
+ for(let bin=1;bin<powers.length;bin++){
+  const power=powers[bin];
+  if(!Number.isFinite(power)||power<0)throw new RangeError('Spectral powers must be finite and nonnegative.');
+  nonDcPower+=power;weightedFrequency+=bin*frequencyStepHz*power;
+  if(power>dominantPower&&power>powerThreshold){dominantPower=power;dominantBin=bin;}
+ }
+ if(!Number.isFinite(nonDcPower)||!Number.isFinite(weightedFrequency))throw new RangeError('Spectral-power totals must remain finite.');
+ const status=nonDcPower>powerThreshold?'computed':'insufficient-signal-energy';
+ return {model:'non-DC bin-power-weighted spectral centroid',powerThreshold,status,dominantBin,
+  dominantFrequencyHz:dominantBin===null?null:dominantBin*frequencyStepHz,dominantPower,
+  nonDcPower,spectralCentroidHz:status==='computed'?weightedFrequency/nonDcPower:null,frequencyStepHz};
+}
+
+// Reduce the existing accepted temporal analysis into per-window metadata.
+// It does not rescale the PCM nor change the FFT powers or frame boundaries.
+export function summarizeSpectralWindows(analysis) {
+ if(!analysis||!Array.isArray(analysis.windows)||analysis.windows.length<1||analysis.windows.length>64)throw new TypeError('A nonempty bounded temporal window analysis is required.');
+ if(analysis.windows.length!==analysis.windowCount)throw new RangeError('Temporal-window count metadata is inconsistent.');
+ if(!Number.isFinite(analysis.sampleRateHz)||analysis.sampleRateHz<=0)throw new RangeError('A positive sample rate is required for temporal summaries.');
+ if(!Number.isInteger(analysis.fftSize)||analysis.fftSize<16||analysis.fftSize>2048||(analysis.fftSize&(analysis.fftSize-1))!==0)throw new RangeError('Temporal-summary FFT size must be a supported power of two.');
+ const rows=analysis.windows.map(window=>({
+  index:window.index,startFrame:window.startFrame,endFrameExclusive:window.endFrameExclusive,
+  startTimeSeconds:window.startTimeSeconds,endTimeSeconds:window.endTimeSeconds,
+  actualSampleCount:window.actualSampleCount,paddedSampleCount:window.paddedSampleCount,
+  measurements:{...window.measurements},...summarizeSpectrumPowers(window.powers,{frequencyStepHz:window.frequencyStepHz})
+ }));
+ return {model:'bounded-temporal-spectral-summary',sampleRateHz:analysis.sampleRateHz,fftSize:analysis.fftSize,
+  frequencyStepHz:analysis.frequencyStepHz,requestedWindowCount:analysis.requestedWindowCount,windowCount:rows.length,
+  totalFrameCount:analysis.totalFrameCount,completeInputCoverage:analysis.completeInputCoverage,
+  transform:analysis.transform,padding:analysis.padding,requiresCalibrationForElectricalUnits:true,
+  limitations:'Frequency-bin peak and non-DC weighted centroid from provided PCM windows; not calibrated voltage, electrical power, microphone timing or RF measurement.',rows};
+}
