@@ -1,0 +1,6 @@
+#activity-envelope{display:block;width:100%;height:auto;max-height:180px;background:#101712;border:1px solid #435048}
+.activity-bar{fill:#65716b}
+.activity-bar.active{fill:#66b789}
+.activity-threshold{stroke:#e1af70;stroke-width:1.5;stroke-dasharray:7 4}
+#activity-ratio{width:100%;min-height:44px;padding:.45rem .55rem;border:1px solid #67786b;border-radius:3px;background:#101712;color:#e4ece3;font:inherit}
+#activity-ranges{padding-left:1.35rem;overflow-wrap:anywhere}

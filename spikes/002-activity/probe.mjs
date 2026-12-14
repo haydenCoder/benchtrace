@@ -1,0 +1,20 @@
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {parseWav,analyseWindows} from '../001-core/wave.mjs';
+import {analyseActivityWindows} from './activity.mjs';
+
+const sampleRateHz=16000,frameCount=1024;
+const bytes=Buffer.alloc(44+frameCount*2);
+bytes.write('RIFF',0);bytes.writeUInt32LE(bytes.length-8,4);bytes.write('WAVE',8);
+bytes.write('fmt ',12);bytes.writeUInt32LE(16,16);bytes.writeUInt16LE(1,20);bytes.writeUInt16LE(1,22);
+bytes.writeUInt32LE(sampleRateHz,24);bytes.writeUInt32LE(sampleRateHz*2,28);bytes.writeUInt16LE(2,32);bytes.writeUInt16LE(16,34);
+bytes.write('data',36);bytes.writeUInt32LE(frameCount*2,40);
+for(let i=512;i<frameCount;i++)bytes.writeInt16LE(Math.round(0.5*32767*Math.sin(2*Math.PI*1000*(i-512)/sampleRateHz)),44+i*2);
+const file=new URL('../../samples/rms-intervals-silence-tone.wav',import.meta.url);
+await mkdir(new URL('../../docs/evidence/',import.meta.url),{recursive:true});
+await writeFile(file,bytes);
+const parsed=parseWav(await readFile(file));
+const windows=analyseWindows(parsed.channels[0],{sampleRateHz,fftSize:512,windowCount:2});
+const activity=analyseActivityWindows(windows,{thresholdRatio:0.2});
+const report={schema:'benchtrace.rms-activity-core.1',source:'Synthetic silence-to-tone PCM16; no radio, microphone or recording evidence',file:'samples/rms-intervals-silence-tone.wav',prototype:'benchtrace.prototype.6',fileBytes:parsed.fileBytes,channels:parsed.channels.length,sampleRateHz,frameCount:parsed.frameCount,activity};
+await writeFile(new URL('../../docs/evidence/rms-activity-core.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify(report,null,2));

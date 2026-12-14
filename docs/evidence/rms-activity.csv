@@ -1,0 +1,2 @@
+run_index,start_frame,end_frame_exclusive,start_time_seconds,end_time_seconds,active_source_frames,duration_seconds_from_sample_rate,window_indices,contains_padded_window,threshold_ratio,threshold_rms,maximum_rms,status,complete_input_coverage
+0,512,1024,0.032,0.064,512,0.032,1,false,0.2,0.07070819175661516,0.3535409587830758,computed,true

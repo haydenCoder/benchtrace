@@ -32,7 +32,7 @@ jobs:
       - name: Assemble only the public site files
         run: |
           mkdir -p site
-          cp index.html style.css site/
+          cp index.html style.css activity.css site/
           cp -R samples spikes docs site/
       - uses: actions/configure-pages@v5
         with:

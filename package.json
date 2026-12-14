@@ -1,10 +1,11 @@
 {
   "name": "benchtrace",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "test": "node --test --test-concurrency=1 spikes/*/*.test.mjs",
-    "probe": "node spikes/001-core/probe.mjs"
+    "probe": "node spikes/001-core/probe.mjs",
+    "probe:activity": "node spikes/002-activity/probe.mjs"
   }
 }

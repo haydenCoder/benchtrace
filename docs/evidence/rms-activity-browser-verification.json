@@ -1,0 +1,184 @@
+{
+  "desktop": {
+    "hidden": false,
+    "width": 1440,
+    "layout": "standard",
+    "viewBox": "0 0 800 160",
+    "source": "rms-intervals-silence-tone.wav / synthetic PCM16, not a recorded radio signal / channel 1",
+    "summary": "Maximum actual-window RMS\n0.353540959\nSelected threshold\n20% of maximum (0.070708192 RMS)\nActive windows\n1 / 2\nMerged active ranges\n1\nDistinct active source frames\n512\nDuration from source sample rate\n32.0000 ms",
+    "range": "Frames 512\u20131024 (end exclusive): 512 source frames, 32 ms from 16000 Hz; merged windows 1.",
+    "thresholdRatioText": "20",
+    "labels": [
+      {
+        "text": "0.0",
+        "y": 119.9280776977539,
+        "right": 31.483644008636475,
+        "height": 10
+      },
+      {
+        "text": "1.0",
+        "y": 19.928085327148438,
+        "right": 31.483644008636475,
+        "height": 10
+      },
+      {
+        "text": "0",
+        "y": 138.92808532714844,
+        "right": 52.827879905700684,
+        "height": 10
+      },
+      {
+        "text": "1024",
+        "y": 138.92808532714844,
+        "right": 769.9998779296875,
+        "height": 10
+      },
+      {
+        "text": "20% of maximum measured window RMS",
+        "y": 103.85726165771484,
+        "right": 485.9593200683594,
+        "height": 10
+      },
+      {
+        "text": "Frame indices; RMS bars, not calibrated amplitude",
+        "y": 128.92808532714844,
+        "right": 603.2832336425781,
+        "height": 10
+      }
+    ],
+    "gateY": 120.92918082433849,
+    "activeBarY": 92.64590412169242,
+    "errorHidden": true
+  },
+  "mobile": {
+    "hidden": false,
+    "width": 390,
+    "layout": "compact",
+    "viewBox": "0 0 400 160",
+    "source": "rms-intervals-silence-tone.wav / synthetic PCM16, not a recorded radio signal / channel 1",
+    "summary": "Maximum actual-window RMS\n0.353540959\nSelected threshold\n20% of maximum (0.070708192 RMS)\nActive windows\n1 / 2\nMerged active ranges\n1\nDistinct active source frames\n512\nDuration from source sample rate\n32.0000 ms",
+    "range": "Frames 512\u20131024 (end exclusive): 512 source frames, 32 ms from 16000 Hz; merged windows 1.",
+    "thresholdRatioText": "20",
+    "labels": [
+      {
+        "text": "0.0",
+        "y": 116.08797454833984,
+        "right": 34.695674896240234,
+        "height": 16
+      },
+      {
+        "text": "1.0",
+        "y": 16.087974548339844,
+        "right": 34.695674896240234,
+        "height": 16
+      },
+      {
+        "text": "0",
+        "y": 135.08798217773438,
+        "right": 32.73189353942871,
+        "height": 16
+      },
+      {
+        "text": "1024",
+        "y": 135.08798217773438,
+        "right": 385.00001525878906,
+        "height": 16
+      },
+      {
+        "text": "20% of max window RMS",
+        "y": 100.01715850830078,
+        "right": 324.8123550415039,
+        "height": 16
+      },
+      {
+        "text": "Frames; RMS, not calibrated",
+        "y": 125.08797454833984,
+        "right": 386.1654739379883,
+        "height": 16
+      }
+    ],
+    "gateY": 120.92918082433849,
+    "activeBarY": 92.64590412169242,
+    "errorHidden": true
+  },
+  "jsonSchema": "benchtrace.prototype.6",
+  "activity": {
+    "model": "relative-rms-activity-ranges",
+    "status": "computed",
+    "sampleRateHz": 16000,
+    "fftSize": 512,
+    "totalFrameCount": 1024,
+    "completeInputCoverage": true,
+    "thresholdRatio": 0.2,
+    "thresholdRms": 0.07070819175661516,
+    "maximumRms": 0.3535409587830758,
+    "windowCount": 2,
+    "activeWindowCount": 1,
+    "activeSourceFrameCount": 512,
+    "activeDurationSeconds": 0.032,
+    "activeWindowSampleCount": 512,
+    "ranges": [
+      {
+        "rangeIndex": 0,
+        "startFrame": 512,
+        "endFrameExclusive": 1024,
+        "startTimeSeconds": 0.032,
+        "endTimeSeconds": 0.064,
+        "actualSampleCount": 512,
+        "durationSeconds": 0.032,
+        "windowIndices": [
+          1
+        ],
+        "paddedWindowCount": 0,
+        "containsPaddedWindow": false
+      }
+    ],
+    "rows": [
+      {
+        "index": 0,
+        "startFrame": 0,
+        "endFrameExclusive": 512,
+        "startTimeSeconds": 0,
+        "endTimeSeconds": 0.032,
+        "actualSampleCount": 512,
+        "paddedSampleCount": 0,
+        "measuredRms": 0,
+        "thresholdRms": 0.07070819175661516,
+        "active": false,
+        "paddedWindow": false
+      },
+      {
+        "index": 1,
+        "startFrame": 512,
+        "endFrameExclusive": 1024,
+        "startTimeSeconds": 0.032,
+        "endTimeSeconds": 0.064,
+        "actualSampleCount": 512,
+        "paddedSampleCount": 0,
+        "measuredRms": 0.3535409587830758,
+        "thresholdRms": 0.07070819175661516,
+        "active": true,
+        "paddedWindow": false
+      }
+    ],
+    "comparison": "measured actual-sample RMS >= thresholdRatio \u00d7 maximum actual-sample RMS; durations are source-frame intervals divided by source sample rate",
+    "requiresCalibrationForElectricalUnits": true,
+    "limitations": "Window-level RMS above a sample-derived relative threshold. It is not a calibrated keying event, absolute signal-level, exact slope transition, device-timestamp, on-air, RF or timing measurement. Overlapping active-window intervals are merged to avoid double-counting source frames; zero-padded samples are not RMS inputs."
+  },
+  "desktopScreenshot": "docs/images/rms-activity-desktop.png",
+  "mobileScreenshot": "docs/images/rms-activity-mobile.png",
+  "downloadArtifacts": {
+    "CSV": "docs/evidence/rms-activity.csv",
+    "JSON": "docs/evidence/rms-activity-analysis.json"
+  },
+  "origin": "Fresh real Chromium state at the default 20 percent gate, not a third-party review approval. Native downloads and PNG copies were byte-compared.",
+  "rmsThresholdGeometry": {
+    "formula": "gateY = 128 - thresholdRms * 100",
+    "thresholdRms": 0.07070819175661516,
+    "activeBarY": 92.64590412169242,
+    "gateY": 120.92918082433849,
+    "corrected": true
+  },
+  "spectrumLabelBoundsViolations": [],
+  "browserProvenance": "Actual visible Chromium after responsive fixes. One measured .charts-column controller queues requestAnimationFrame work; source and threshold render through the same layout. Window resize is fallback only without ResizeObserver."
+}

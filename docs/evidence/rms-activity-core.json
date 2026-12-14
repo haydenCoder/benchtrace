@@ -1,0 +1,73 @@
+{
+  "schema": "benchtrace.rms-activity-core.1",
+  "source": "Synthetic silence-to-tone PCM16; no radio, microphone or recording evidence",
+  "file": "samples/rms-intervals-silence-tone.wav",
+  "prototype": "benchtrace.prototype.6",
+  "fileBytes": 2092,
+  "channels": 1,
+  "sampleRateHz": 16000,
+  "frameCount": 1024,
+  "activity": {
+    "model": "relative-rms-activity-ranges",
+    "status": "computed",
+    "sampleRateHz": 16000,
+    "fftSize": 512,
+    "totalFrameCount": 1024,
+    "completeInputCoverage": true,
+    "thresholdRatio": 0.2,
+    "thresholdRms": 0.07070819175661516,
+    "maximumRms": 0.3535409587830758,
+    "windowCount": 2,
+    "activeWindowCount": 1,
+    "activeSourceFrameCount": 512,
+    "activeDurationSeconds": 0.032,
+    "activeWindowSampleCount": 512,
+    "ranges": [
+      {
+        "rangeIndex": 0,
+        "startFrame": 512,
+        "endFrameExclusive": 1024,
+        "startTimeSeconds": 0.032,
+        "endTimeSeconds": 0.064,
+        "actualSampleCount": 512,
+        "durationSeconds": 0.032,
+        "windowIndices": [
+          1
+        ],
+        "paddedWindowCount": 0,
+        "containsPaddedWindow": false
+      }
+    ],
+    "rows": [
+      {
+        "index": 0,
+        "startFrame": 0,
+        "endFrameExclusive": 512,
+        "startTimeSeconds": 0,
+        "endTimeSeconds": 0.032,
+        "actualSampleCount": 512,
+        "paddedSampleCount": 0,
+        "measuredRms": 0,
+        "thresholdRms": 0.07070819175661516,
+        "active": false,
+        "paddedWindow": false
+      },
+      {
+        "index": 1,
+        "startFrame": 512,
+        "endFrameExclusive": 1024,
+        "startTimeSeconds": 0.032,
+        "endTimeSeconds": 0.064,
+        "actualSampleCount": 512,
+        "paddedSampleCount": 0,
+        "measuredRms": 0.3535409587830758,
+        "thresholdRms": 0.07070819175661516,
+        "active": true,
+        "paddedWindow": false
+      }
+    ],
+    "comparison": "measured actual-sample RMS >= thresholdRatio × maximum actual-sample RMS; durations are source-frame intervals divided by source sample rate",
+    "requiresCalibrationForElectricalUnits": true,
+    "limitations": "Window-level RMS above a sample-derived relative threshold. It is not a calibrated keying event, absolute signal-level, exact slope transition, device-timestamp, on-air, RF or timing measurement. Overlapping active-window intervals are merged to avoid double-counting source frames; zero-padded samples are not RMS inputs."
+  }
+}
