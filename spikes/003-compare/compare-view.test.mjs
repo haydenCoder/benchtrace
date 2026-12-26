@@ -112,7 +112,7 @@ test('actual page exposes comparison controls and imports the bounded modules',(
  for(const id of ['compare-panel','compare-setting','compare-setting-text','compare-file','compare-summary','compare-plot','compare-note','compare-status','export-compare-csv'])assert.match(html,new RegExp(`id="${id}"`),id);
  assert.match(html,/003-compare\/compare\.mjs/);
  assert.match(html,/003-compare\/compare-view\.mjs/);
- assert.match(html,/PROTOTYPE 0\.7/);
- assert.match(html,/benchtrace\.prototype\.7/);
+ assert.match(html,/PROTOTYPE 0\.[78]/);
+ assert.match(html,/benchtrace\.prototype\.[78]/);
  assert.match(html,/spectrum-comparison\.csv/);
 });

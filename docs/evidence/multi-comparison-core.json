@@ -1,0 +1,48 @@
+{
+  "schema": "benchtrace.multi-comparison-core.1",
+  "source": "Four deterministic synthetic PCM16 tones; no radio, microphone or recording evidence",
+  "files": [
+    "spectral-compare-500hz.wav",
+    "spectral-compare-1000hz.wav",
+    "spectral-compare-1250hz.wav",
+    "spectral-compare-1500hz.wav"
+  ],
+  "prototype": "benchtrace.prototype.8",
+  "sampleRateHz": 16000,
+  "frameCount": 512,
+  "acceptedPeakHz": 1000,
+  "comparisons": [
+    {
+      "comparisonIndex": 0,
+      "comparisonFileName": "spectral-compare-1500hz.wav",
+      "status": "computed",
+      "comparisonPeakHz": 1500,
+      "worstBin": 32,
+      "worstFrequencyHz": 1000,
+      "worstMagnitudeDb": 100,
+      "worstSign": "positive"
+    },
+    {
+      "comparisonIndex": 1,
+      "comparisonFileName": "spectral-compare-1250hz.wav",
+      "status": "computed",
+      "comparisonPeakHz": 1250,
+      "worstBin": 32,
+      "worstFrequencyHz": 1000,
+      "worstMagnitudeDb": 90.22723753520594,
+      "worstSign": "positive"
+    },
+    {
+      "comparisonIndex": 2,
+      "comparisonFileName": "spectral-compare-500hz.wav",
+      "status": "computed",
+      "comparisonPeakHz": 500,
+      "worstBin": 32,
+      "worstFrequencyHz": 1000,
+      "worstMagnitudeDb": 100,
+      "worstSign": "positive"
+    }
+  ],
+  "csvBytes": 94000,
+  "limitations": "Per-bin relative-dB differences against each of up to four comparison files, each referenced to its own plotted maximum; not calibrated voltage, RF power, propagation, interference or on-air evidence."
+}

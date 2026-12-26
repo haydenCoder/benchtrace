@@ -4,7 +4,15 @@ A static browser workbench for inspecting bounded integer-PCM WAV files. It read
 
 ## Current status
 
-Research prototype 0.7.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+Research prototype 0.8.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+
+## 0.8.0 bounded multi-file spectral comparison
+
+Up to four comparison WAV files can be loaded against one accepted source, reusing the unchanged single-pair acceptance and bounded difference math for each file in order. The panel reports the accepted peak, the number of comparison files and the shared per-bin compared entries, then draws one labelled chart per file and one ordinary-HTML summary row per file: comparison index and file name, comparison peak, and the worst |delta| bin with its frequency and |delta| magnitude. A worst bin is the numerically largest per-bin difference for that file pair, not a physical defect, interference source or propagation path.
+
+Loading is incremental and ordered: the first comparison file comes from a single-file input (also feeding the 0.7 single comparison view), and additional files are added with a standard labelled `multiple` input until the bounded four-file profile is reached; further files are refused with an explicit error while all earlier accepted comparisons are retained. An invalid k-th file (non-WAV, wrong sample rate, oversize, unsupported PCM) leaves the accepted k-1 results, their charts and their worst-bin rows unchanged. Every chart and row keeps the existing honest-scoping disclaimers, and the combined `benchtrace-multi-comparison.csv` download has a `comparison_file` column plus per-row worst-bin fields, one line per bin per file (a status-only file emits exactly one line). The JSON export schema is `benchtrace.prototype.8` and includes a bounded `multiComparison` summary.
+
+The bundled fixtures gain `spectral-compare-1250hz.wav` and `spectral-compare-500hz.wav` (same synthetic 512-frame 16 kHz half-scale PCM16 construction; nothing here is a recording). `npm run probe:compare` regenerates all four files and `docs/evidence/multi-comparison-core.json`, whose three computed rows place the worst-magnitude bin at the accepted file's own 1000 Hz peak for every comparison, as the shared-reference design implies. `docs/images/multi-compare-desktop.png` and `multi-compare-mobile.png` are actual browser captures of the three-fixture multi-file comparison. These are sample-level numerical results, not an installation, receiver, calibrated instrument or hardware trial.
 
 ## 0.7.0 dual-file spectral comparison
 

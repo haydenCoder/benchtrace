@@ -11,3 +11,12 @@
 .compare-extreme.positive{fill:#8fe3b0}
 .compare-extreme.negative{fill:#e9a08c}
 .compare-zero{stroke:#e1af70;stroke-width:1.5;stroke-dasharray:7 4}
+
+/* Multi-file comparison stacks one bounded chart per accepted file. */
+#multi-plots{display:grid;gap:1rem;margin:.55rem 0}
+#multi-plots svg{display:block;width:100%;height:auto;max-height:230px;background:#101712;border:1px solid #435048}
+#multi-rows{padding-left:1.35rem;display:grid;gap:.65rem}
+#multi-rows .multi-row{display:grid;gap:.2rem;padding:.6rem;border:1px solid #3e4b42}
+#multi-rows strong{font-size:.92rem}
+#multi-rows span{overflow-wrap:anywhere}
+#multi-files-0 input,#multi-files input{display:block;width:100%;max-width:100%;min-height:44px;padding:.45rem;border:1px solid #67786b;border-radius:3px;background:#101712;color:#e4ece3;font:inherit}
