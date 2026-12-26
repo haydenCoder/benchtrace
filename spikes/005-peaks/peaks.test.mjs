@@ -92,6 +92,6 @@ test('actual page exposes the peak table controls and imports the bounded module
  assert.match(html,/005-peaks\/peaks-view\.mjs/);
  assert.match(html,/spectral-peaks\.csv/);
  assert.match(html,/spectralPeakTable/);
- assert.match(html,/PROTOTYPE 0\.10/,'the page header carries the 0.10 prototype marker');
- assert.match(html,/benchtrace\.prototype\.10/,'the JSON export uses the 0.10 schema');
+ assert.match(html,/PROTOTYPE 0\.11/,'the page header carries the 0.11 prototype marker');
+ assert.match(html,/benchtrace\.prototype\.11/,'the JSON export uses the 0.11 schema');
 });

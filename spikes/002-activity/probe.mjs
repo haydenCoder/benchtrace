@@ -15,6 +15,6 @@ await writeFile(file,bytes);
 const parsed=parseWav(await readFile(file));
 const windows=analyseWindows(parsed.channels[0],{sampleRateHz,fftSize:512,windowCount:2});
 const activity=analyseActivityWindows(windows,{thresholdRatio:0.2});
-const report={schema:'benchtrace.rms-activity-core.1',source:'Synthetic silence-to-tone PCM16; no radio, microphone or recording evidence',file:'samples/rms-intervals-silence-tone.wav',prototype:'benchtrace.prototype.10',fileBytes:parsed.fileBytes,channels:parsed.channels.length,sampleRateHz,frameCount:parsed.frameCount,activity};
+const report={schema:'benchtrace.rms-activity-core.1',source:'Synthetic silence-to-tone PCM16; no radio, microphone or recording evidence',file:'samples/rms-intervals-silence-tone.wav',prototype:'benchtrace.prototype.11',fileBytes:parsed.fileBytes,channels:parsed.channels.length,sampleRateHz,frameCount:parsed.frameCount,activity};
 await writeFile(new URL('../../docs/evidence/rms-activity-core.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));

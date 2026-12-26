@@ -1,0 +1,5 @@
+/* File metadata summary panel: bounded ordinary-HTML labelled rows only;
+   no SVG chart is needed for fixed scalar fields. */
+#metadata-summary{margin:.55rem 0;display:grid;gap:.35rem}
+#metadata-summary .measurement{padding:.5rem .6rem}
+#metadata-summary dd{overflow-wrap:anywhere}

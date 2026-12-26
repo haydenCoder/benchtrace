@@ -4,7 +4,13 @@ A static browser workbench for inspecting bounded integer-PCM WAV files. It read
 
 ## Current status
 
-Research prototype 0.10.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+Research prototype 0.11.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+
+## 0.11.0 bounded file metadata summary
+
+The accepted file now gains a bounded metadata summary panel: the real RIFF container size in bytes, the parsed sample rate, bit depth, channel count and a mono / stereo left-right layout label, the total frame count, a duration derived as frame count divided by the sample rate, and the selected channel's peak sample value with the zero-based first frame index that reaches it. Everything is read from the existing parseWav result or is the same measureSamples magnitude the measurements panel already reports; nothing is re-parsed and no new decoding is introduced. The duration is sample-rate arithmetic, never measured time, and the peak value is a normalized full-scale sample magnitude, not a calibrated voltage.
+
+The summary renders as ordinary HTML labelled rows that stay readable at the measured 390 px viewport with no page overflow. It exports three ways: a real `benchtrace-file-metadata.csv` download (exactly one header plus one summary row), the bounded `fileMetadata` key in the accepted JSON (schema `benchtrace.prototype.11`), and `npm run probe:metadata` records the bundled single-tone fixture's summary in `docs/evidence/file-metadata-core.json`, where the 1,068-byte 512-frame mono PCM16 file reports a 32.0000 ms derived duration and peak value 0.5 at frame 4. An invalid WAV input retains the previously accepted source and its metadata summary unchanged. Synthetic PCM analysis only: no RF, radio reception, calibrated voltage, microphone capture, on-air timing or hardware behavior is claimed anywhere in this feature. These are file-format and sample-level analytical results, not an installation, receiver, calibrated instrument or hardware trial.
 
 ## 0.10.0 bounded spectral peak table
 
@@ -94,9 +100,9 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/` and use a bundled synthetic fixture or select your own supported file. The **silence/tone activity test** uses the 0.6 RMS-range analysis; the existing mono, stereo-delay and changing-tone fixtures exercise the earlier analyses. Serve over HTTP because the application imports ES modules; opening `index.html` with a `file://` URL is not the supported launch procedure.
 
-`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs 71 node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, stereo channel selection, bounded correlation, constant-signal rejection, and invalid input.
+`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs 83 node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, stereo channel selection, bounded correlation, constant-signal rejection, and invalid input.
 
-The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, stereo-delay comparison, the correct selected-channel waveform, actual CSV/JSON downloads with 512-point correlation data, invalid lag/WAV recovery, and desktop/mobile layouts. Captures are in `docs/images/`; real downloads are retained under `docs/evidence/`. These browser checks are not included in the 71-test command; it also covers temporal transitions, partial-window/DC boundaries, and direct-DFT equivalence.
+The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, stereo-delay comparison, the correct selected-channel waveform, actual CSV/JSON downloads with 512-point correlation data, invalid lag/WAV recovery, and desktop/mobile layouts. Captures are in `docs/images/`; real downloads are retained under `docs/evidence/`. These browser checks are not included in the 83-test command; it also covers temporal transitions, partial-window/DC boundaries, and direct-DFT equivalence.
 
 ## Boundaries
 

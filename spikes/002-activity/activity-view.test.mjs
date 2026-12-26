@@ -261,6 +261,6 @@ test('actual page exposes activity controls and imports the bounded modules',()=
  assert.match(html,/001-core\/wave\.mjs/);
  assert.match(html,/002-activity\/activity\.mjs/);
  assert.match(html,/002-activity\/activity-view\.mjs/);
- assert.match(html,/PROTOTYPE 0\.10/,'the page header carries the 0.10 prototype marker');
- assert.match(html,/benchtrace\.prototype\.10/,'the JSON export uses the 0.10 schema');
+ assert.match(html,/PROTOTYPE 0\.11/,'the page header carries the 0.11 prototype marker');
+ assert.match(html,/benchtrace\.prototype\.11/,'the JSON export uses the 0.11 schema');
 });

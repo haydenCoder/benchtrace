@@ -2,7 +2,7 @@
   "schema": "benchtrace.spectral-peaks-core.1",
   "source": "Synthetic single-tone PCM16; no radio, microphone or recording evidence",
   "file": "samples/spectral-compare-1000hz.wav",
-  "prototype": "benchtrace.prototype.10",
+  "prototype": "benchtrace.prototype.11",
   "fileBytes": 1068,
   "channels": 1,
   "sampleRateHz": 16000,

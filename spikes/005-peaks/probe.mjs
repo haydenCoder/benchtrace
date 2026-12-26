@@ -24,7 +24,7 @@ const peaks=analyseSpectralPeaks(spectrum,{peakCount:5});
 const csv=serializeSpectralPeaksCsv(peaks);
 const report={schema:'benchtrace.spectral-peaks-core.1',
  source:'Synthetic single-tone PCM16; no radio, microphone or recording evidence',
- file:'samples/spectral-compare-1000hz.wav',prototype:'benchtrace.prototype.10',
+ file:'samples/spectral-compare-1000hz.wav',prototype:'benchtrace.prototype.11',
  fileBytes:parsed.fileBytes,channels:parsed.channels.length,sampleRateHz,frameCount:parsed.frameCount,
  peakBin:spectrum.bin,peakFrequencyHz:spectrum.frequencyHz,
  requestedPeakCount:peaks.requestedPeakCount,peakCount:peaks.peakCount,

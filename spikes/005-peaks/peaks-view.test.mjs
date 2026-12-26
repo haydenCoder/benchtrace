@@ -125,6 +125,6 @@ test('actual page wires the peak panel into the accepted-source flow',()=>{
  assert.match(html,/peak-count-setting/);
  assert.match(html,/analyseSpectralPeaks/);
  assert.match(view,/COMPACT_SCALE/);
- assert.match(html,/PROTOTYPE 0\.10/,'the page header carries the 0.10 prototype marker');
- assert.match(html,/benchtrace\.prototype\.10/,'the JSON export uses the 0.10 schema');
+ assert.match(html,/PROTOTYPE 0\.11/,'the page header carries the 0.11 prototype marker');
+ assert.match(html,/benchtrace\.prototype\.11/,'the JSON export uses the 0.11 schema');
 });

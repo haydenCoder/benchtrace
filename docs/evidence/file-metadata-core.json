@@ -1,0 +1,20 @@
+{
+  "schema": "benchtrace.file-metadata-core.1",
+  "source": "Synthetic single-tone PCM16; no radio, microphone or recording evidence",
+  "file": "samples/spectral-compare-1000hz.wav",
+  "prototype": "benchtrace.prototype.11",
+  "fileBytes": 1068,
+  "channels": 1,
+  "sampleRateHz": 16000,
+  "bitsPerSample": 16,
+  "channelLayout": "mono",
+  "frameCount": 512,
+  "durationSeconds": 0.032,
+  "selectedChannelNumber": 1,
+  "peakSampleValue": 0.5,
+  "peakSampleFrameIndex": 4,
+  "peakSampleValueFromMeasureSamples": 0.5,
+  "csvHeader": "model,container_bytes,sample_rate_hz,bits_per_sample,channel_count,channel_layout,total_frames,duration_seconds_from_sample_rate,selected_channel_number,peak_sample_value,peak_sample_frame_index,status",
+  "csvRows": 2,
+  "limitations": "Container bytes, format fields, frame count and the selected channel peak are read from the accepted parsed WAV; duration is frame count divided by the file sample rate (sample-rate arithmetic, not measured time). Synthetic PCM analysis only: no RF, radio reception, calibrated voltage, microphone capture, on-air timing or hardware behavior is claimed anywhere in this feature."
+}
