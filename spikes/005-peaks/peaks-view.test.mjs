@@ -53,7 +53,7 @@ test('the peak table renders ordinary-HTML ranked rows and bounded chart geometr
  assert.match(summary,/File peak bin 32, 1000\.000 Hz/);
  assert.match(summary,/Per-bin compared entries 257/);
  const svg=doc.getElementById('peak-plot');
- assert.equal(svg.attributes.viewBox,'0 0 800 200');
+ assert.equal(svg.attributes.viewBox,'0 0 800 210');
  assert.equal(svg.attributes['data-layout'],'standard');
  assert.match(svg.attributes['aria-label'],/not a calibrated/);
  const bars=svg.children.filter(e=>e.attributes.class==='peak-bar');
@@ -63,6 +63,7 @@ test('the peak table renders ordinary-HTML ranked rows and bounded chart geometr
  assert.ok(tickZero,'the normalized-power axis must show its 0 baseline');
  const binLabels=svg.children.filter(e=>e.tagName==='text').map(e=>e.textContent);
  assert.ok(binLabels.includes('32'),'bin indices stay labelled under their bars');
+ assert.ok(binLabels.includes('Bin indices; normalized power, not calibrated amplitude'),'the bottom caption stays on its own line below the bin labels');
  assert.match(doc.getElementById('peak-note').textContent,/not calibrated volts, RF power, radio reception, microphone capture or on-air/);
  assert.equal(doc.getElementById('export-peak-csv').disabled,false);
 });
@@ -70,7 +71,7 @@ test('the peak table renders ordinary-HTML ranked rows and bounded chart geometr
 test('compact geometry halves x coordinates and keeps captions inside the 400-unit viewBox',()=>{
  const doc=document(),svg=doc.getElementById('peak-plot');
  renderSpectralPeaks(doc,peaks(),{compact:true});
- assert.equal(svg.attributes.viewBox,'0 0 400 200');
+ assert.equal(svg.attributes.viewBox,'0 0 400 210');
  assert.equal(svg.attributes['data-layout'],'compact');
  const bars=svg.children.filter(e=>e.attributes.class==='peak-bar');
  assert.equal(bars.length,5);
@@ -81,7 +82,7 @@ test('compact geometry halves x coordinates and keeps captions inside the 400-un
  assert.ok(captions.every(text=>text.length<=46),'compact captions must fit the 400-unit chart');
  for(const text of svg.children.filter(e=>e.tagName==='text'))assert.ok(Number(text.attributes.x)<390,'compact text renders inside the 400-unit viewBox');
  renderSpectralPeaks(doc,peaks(),{compact:false});
- assert.equal(svg.attributes.viewBox,'0 0 800 200','the standard layout must remain reachable after a compact render');
+ assert.equal(svg.attributes.viewBox,'0 0 800 210','the standard layout must remain reachable after a compact render');
 });
 
 test('a status-only result keeps labelled structure and disables the CSV without inventing rows',()=>{

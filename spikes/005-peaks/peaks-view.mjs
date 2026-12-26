@@ -46,11 +46,7 @@ export function renderSpectralPeaks(doc,peaks,options={}){
  const summary=$('peak-summary'),svg=$('peak-plot');
  summary.replaceChildren();svg.replaceChildren();
  const table=doc.getElementById('peak-table');
- if(table){
-  const head=table.querySelector('thead');
-  if(head)head.replaceChildren(doc.createElement('tr'));
-  tableRows(doc,table,peaks);
- }
+ if(table)tableRows(doc,table,peaks);
  const drawAttribute=(node,values)=>{
   for(const [key,value] of Object.entries(values)){
    const rendered=compact&&['x','x1','x2','width'].includes(key)?value*COMPACT_SCALE:value;
@@ -62,7 +58,7 @@ export function renderSpectralPeaks(doc,peaks,options={}){
  metric(doc,summary,'Computed peak rows',String(peaks.peakCount));
  metric(doc,summary,'File peak bin',peaks.peakFrequencyHz===null?'No significant bin':`${peaks.peakBin}, ${peaks.peakFrequencyHz.toFixed(3)} Hz`);
  metric(doc,summary,'Per-bin compared entries',String(peaks.binCount));
- attribute(svg,{viewBox:`0 0 ${compact?400:800} 200`,'data-layout':compact?'compact':'standard',role:'img',
+ attribute(svg,{viewBox:`0 0 ${compact?400:800} 210`,'data-layout':compact?'compact':'standard',role:'img',
   'aria-label':'Computed spectral peak table bars, normalized to the accepted file peak; color and height are calculations, not a calibrated measurement'});
  const top=20,bottom=186,zeroY=176,plotHeight=140;
  for(const tick of [1,0.5,0]){
@@ -91,7 +87,7 @@ export function renderSpectralPeaks(doc,peaks,options={}){
   svg.appendChild(drawAttribute(svgElement(doc,'text','No measurable non-DC spectrum'),{x:compact?110:200,y:96,class:'small'}));
   svg.appendChild(drawAttribute(svgElement(doc,'text','0'),{x:8,y:zeroY+4,class:'small'}));
  }
- svg.appendChild(drawAttribute(svgElement(doc,'text',compact?'Bin indices; not calibrated':'Bin indices; normalized power, not calibrated amplitude'),{x:compact?110:220,y:196,class:'small'}));
+ svg.appendChild(drawAttribute(svgElement(doc,'text',compact?'Bin indices; not calibrated':'Bin indices; normalized power, not calibrated amplitude'),{x:compact?110:55,y:206,class:'small'}));
  if(peaks.status!=='computed'){
   metric(doc,summary,'Peak status',peaks.reason||'No peak rows were computed.');
   $('peak-note').textContent='The accepted spectrum has no measurable non-DC peak, so the table stays empty rather than inventing rows. This is a computed status, not physical silence or off-air state.';
