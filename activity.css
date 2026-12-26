@@ -4,6 +4,9 @@
 .activity-threshold{stroke:#e1af70;stroke-width:1.5;stroke-dasharray:7 4}
 #activity-ratio{width:100%;min-height:44px;padding:.45rem .55rem;border:1px solid #67786b;border-radius:3px;background:#101712;color:#e4ece3;font:inherit}
 #activity-ranges{padding-left:1.35rem;overflow-wrap:anywhere}
+#activity-stats{margin:.65rem 0;display:grid;gap:.35rem}
+#activity-stats .measurement{padding:.5rem .6rem}
+#activity-stats dd{overflow-wrap:anywhere}
 
 /* Spectral file comparison bars split above and below the zero-dB midline. */
 #compare-plot{display:block;width:100%;height:auto;max-height:300px;background:#101712;border:1px solid #435048}

@@ -37,7 +37,9 @@ export function createActivityLayoutController({window,column,render}){
 
 export function renderActivity(document,analysis,options={}){
  if(!analysis||!Array.isArray(analysis.rows)||!Array.isArray(analysis.ranges)||!Number.isFinite(analysis.sampleRateHz)||analysis.sampleRateHz<=0)throw new TypeError('A calculated bounded RMS activity analysis is required.');
- const $=id=>document.getElementById(id),summary=$('activity-summary'),ranges=$('activity-ranges'),svg=$('activity-envelope');
+ const stats=analysis.intervalStatistics;
+ if(!stats||stats.model!=='bounded-interval-statistics'||!Array.isArray(stats.intervalLengthsSourceFrames))throw new TypeError('A bounded interval-statistics summary is required with the activity analysis.');
+ const $=id=>document.getElementById(id),summary=$('activity-summary'),ranges=$('activity-ranges'),svg=$('activity-envelope'),statsList=$('activity-stats'),statsNote=$('activity-stats-note');
  const compact=options.compact===true;
  const percentText=(analysis.thresholdRatio*100).toFixed(3).replace(/\.?0+$/,'');
  const drawAttribute=(node,values)=>{
@@ -47,7 +49,7 @@ export function renderActivity(document,analysis,options={}){
   }
   return node;
  };
- summary.replaceChildren();ranges.replaceChildren();svg.replaceChildren();
+ summary.replaceChildren();ranges.replaceChildren();svg.replaceChildren();statsList.replaceChildren();statsNote.replaceChildren();
  metric(document,summary,'Maximum actual-window RMS',analysis.maximumRms.toFixed(9));
  metric(document,summary,'Selected threshold',`${percentText}% of maximum (${analysis.thresholdRms.toFixed(9)} RMS)`);
  metric(document,summary,'Active windows',`${analysis.activeWindowCount} / ${analysis.windowCount}`);
@@ -58,6 +60,22 @@ export function renderActivity(document,analysis,options={}){
   const padded=range.containsPaddedWindow?`; includes ${range.paddedWindowCount} padded analysis window${range.paddedWindowCount===1?'':'s'}`:'';
   ranges.appendChild(element(document,'li',`Frames ${range.startFrame}–${range.endFrameExclusive} (end exclusive): ${range.actualSampleCount} source frames, ${range.durationSeconds*1000} ms from ${analysis.sampleRateHz} Hz; merged windows ${range.windowIndices.join(', ')}${padded}.`));
  }
+ // Bounded statistics block: ordinary HTML labelled rows below the interval
+ // list, readable at 390 px with no page overflow. All lengths and durations
+ // are source-frame arithmetic at the file sample rate, never wall-clock.
+ const lengthText=frames=>`${frames} frames / ${(frames/analysis.sampleRateHz*1000).toFixed(4)} ms from sample rate`;
+ const statRows=[
+  ['Merged intervals',String(stats.intervalCount)],
+  ['Distinct active source frames',stats.activeSourceFrameCount.toLocaleString()],
+  ['Derived duration from source sample rate',`${(stats.activeDurationSeconds*1000).toFixed(4)} ms from ${stats.sampleRateHz} Hz`],
+  ['Shortest interval',lengthText(stats.shortestIntervalSourceFrames)],
+  ['Longest interval',lengthText(stats.longestIntervalSourceFrames)],
+  ['Mean interval',lengthText(stats.meanIntervalSourceFrames)],
+ ];
+ for(const [label,value] of statRows)metric(document,statsList,label,value);
+ statsNote.appendChild(element(document,'p',stats.status==='zero-energy-input'
+  ?'No active interval is claimed for this input, so interval lengths are reported as zero; these are computed PCM windows, not physical silence or off-air state.'
+  :`Interval lengths are derived from merged source-frame ranges divided by the ${stats.sampleRateHz} Hz file sample rate (sample-rate arithmetic, not wall-clock timing). They are not keying durations, on-air events, microphone timing or calibrated measurements.`));
  attribute(svg,{viewBox:`0 0 ${compact?400:800} 160`,'data-layout':compact?'compact':'standard',role:'img','aria-label':'Computed actual-sample RMS by temporal window with the selected relative threshold'});
  for(const value of [0,1]){
   const y=128-value*100;
@@ -95,4 +113,19 @@ export function serializeActivityRunsCsv(analysis){
   lines.push(values.map(value=>String(value)).join(','));
  }
  return lines.join('\n')+'\n';
+}
+
+// Separate bounded statistics CSV. The existing interval CSV above keeps its
+// exact header and one row per merged run, so its parser tests stay green.
+export function serializeActivityIntervalStatsCsv(analysis){
+ if(!analysis||analysis.model!=='relative-rms-activity-ranges')throw new TypeError('A bounded calculated RMS activity analysis is required.');
+ const stats=analysis.intervalStatistics;
+ if(!stats||stats.model!=='bounded-interval-statistics'||!Number.isInteger(stats.intervalCount)||stats.intervalCount<0||!Number.isInteger(stats.activeSourceFrameCount)||stats.activeSourceFrameCount<0)throw new RangeError('The bounded interval statistics must carry nonnegative counts.');
+ if(!Array.isArray(stats.intervalLengthsSourceFrames)||stats.intervalLengthsSourceFrames.length!==stats.intervalCount)throw new RangeError('The bounded interval statistics must carry one length per merged interval.');
+ for(const length of stats.intervalLengthsSourceFrames)if(!Number.isInteger(length)||length<0)throw new RangeError('Interval lengths must be bounded nonnegative source-frame counts.');
+ if(!Number.isFinite(analysis.sampleRateHz)||analysis.sampleRateHz<=0)throw new RangeError('CSV sample rate must be positive.');
+ for(const seconds of [stats.activeDurationSeconds,stats.shortestIntervalSeconds,stats.longestIntervalSeconds,stats.meanIntervalSeconds])if(!Number.isFinite(seconds)||seconds<0)throw new RangeError('CSV interval durations must remain finite nonnegative sample-rate arithmetic.');
+ const fields=['model','interval_count','active_source_frames','active_duration_seconds','shortest_interval_source_frames','longest_interval_source_frames','mean_interval_source_frames','shortest_interval_seconds','longest_interval_seconds','mean_interval_seconds','sample_rate_hz','threshold_ratio'];
+ const row=[stats.model,stats.intervalCount,stats.activeSourceFrameCount,stats.activeDurationSeconds,stats.shortestIntervalSourceFrames,stats.longestIntervalSourceFrames,stats.meanIntervalSourceFrames,stats.shortestIntervalSeconds,stats.longestIntervalSeconds,stats.meanIntervalSeconds,analysis.sampleRateHz,analysis.thresholdRatio];
+ return [fields.join(','),row.map(value=>String(value)).join(',')].join('\n')+'\n';
 }

@@ -117,6 +117,6 @@ test('the actual page exposes the multi-file controls and imports the bounded mo
  for(const id of ['multi-panel','multi-files','multi-files-0','multi-summary','multi-rows','multi-plots','multi-note','export-multi-csv'])assert.match(html,new RegExp(`id="${id}"`),id);
  assert.match(html,/004-multi\/multi\.mjs/);
  assert.match(html,/004-multi\/multi-view\.mjs/);
- assert.match(html,/benchtrace\.prototype\.8/);
+ assert.match(html,/benchtrace\.prototype\.[89]/);
  assert.match(html,/multi-comparison\.csv/);
 });

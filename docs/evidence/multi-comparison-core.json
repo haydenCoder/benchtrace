@@ -7,7 +7,7 @@
     "spectral-compare-1250hz.wav",
     "spectral-compare-1500hz.wav"
   ],
-  "prototype": "benchtrace.prototype.8",
+  "prototype": "benchtrace.prototype.9",
   "sampleRateHz": 16000,
   "frameCount": 512,
   "acceptedPeakHz": 1000,

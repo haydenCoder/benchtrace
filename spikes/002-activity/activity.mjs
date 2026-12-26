@@ -38,10 +38,23 @@ export function analyseActivityWindows(analysis,{thresholdRatio=0.2}={}) {
  }
  const activeSourceFrameCount=ranges.reduce((sum,range)=>sum+range.actualSampleCount,0);
  const activeWindowSampleCount=rows.filter(row=>row.active).reduce((sum,row)=>sum+row.actualSampleCount,0);
+ const intervalLengthsSourceFrames=ranges.map(range=>range.actualSampleCount);
+ const shortestIntervalSourceFrames=intervalLengthsSourceFrames.length?Math.min(...intervalLengthsSourceFrames):0;
+ const longestIntervalSourceFrames=intervalLengthsSourceFrames.length?Math.max(...intervalLengthsSourceFrames):0;
+ const meanIntervalSourceFrames=intervalLengthsSourceFrames.length?activeSourceFrameCount/ranges.length:0;
+ const intervalStatistics={model:'bounded-interval-statistics',status:maximumRms===0?'zero-energy-input':'computed',
+  intervalCount:ranges.length,activeSourceFrameCount,activeDurationSeconds:activeSourceFrameCount/analysis.sampleRateHz,
+  intervalLengthsSourceFrames,shortestIntervalSourceFrames,longestIntervalSourceFrames,meanIntervalSourceFrames,
+  shortestIntervalSeconds:shortestIntervalSourceFrames/analysis.sampleRateHz,
+  longestIntervalSeconds:longestIntervalSourceFrames/analysis.sampleRateHz,
+  meanIntervalSeconds:meanIntervalSourceFrames/analysis.sampleRateHz,
+  sampleRateHz:analysis.sampleRateHz,thresholdRatio,
+  limitations:'Interval count, distinct source frames and length summaries are computed from the merged active ranges; every duration is source-frame count divided by the file sample rate (sample-rate arithmetic, not wall-clock timing) and is not a calibrated, microphone, keying or on-air measurement.'};
  return {model:'relative-rms-activity-ranges',status:maximumRms===0?'zero-energy-input':'computed',
   sampleRateHz:analysis.sampleRateHz,fftSize:analysis.fftSize,totalFrameCount:analysis.totalFrameCount,completeInputCoverage:analysis.completeInputCoverage,
   thresholdRatio,thresholdRms,maximumRms,windowCount:rows.length,
   activeWindowCount:rows.filter(row=>row.active).length,activeSourceFrameCount,activeDurationSeconds:activeSourceFrameCount/analysis.sampleRateHz,activeWindowSampleCount,
+  intervalStatistics,intervalsSampleRateArithmetic:true,
   ranges,rows,comparison:'measured actual-sample RMS >= thresholdRatio × maximum actual-sample RMS; durations are source-frame intervals divided by source sample rate',
   requiresCalibrationForElectricalUnits:true,
   limitations:'Window-level RMS above a sample-derived relative threshold. It is not a calibrated keying event, absolute signal-level, exact slope transition, device-timestamp, on-air, RF or timing measurement. Overlapping active-window intervals are merged to avoid double-counting source frames; zero-padded samples are not RMS inputs.'

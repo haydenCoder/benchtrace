@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {analyseWindows,parseWav} from '../001-core/wave.mjs';
 import {analyseActivityWindows} from './activity.mjs';
-import {renderActivity,serializeActivityRunsCsv} from './activity-view.mjs';
+import {renderActivity,serializeActivityRunsCsv,serializeActivityIntervalStatsCsv} from './activity-view.mjs';
 
 class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.dataset={};this._text='';this.hidden=false;this.disabled=false;this.className='';}
@@ -14,7 +14,7 @@ class Element {
  setAttribute(name,value){this.attributes[name]=String(value);}
 }
 function document(){
- const ids=['activity-panel','activity-summary','activity-ranges','activity-note','activity-envelope','export-activity-csv'];
+ const ids=['activity-panel','activity-summary','activity-ranges','activity-note','activity-envelope','activity-stats','activity-stats-note','export-activity-csv'];
  const nodes=new Map(ids.map(id=>[id,new Element('div',id)]));
  return {defaultView:{innerWidth:1440},createElement:tag=>new Element(tag),createElementNS:(ns,tag)=>new Element(tag),getElementById:id=>{if(!nodes.has(id))throw new Error('missing '+id);return nodes.get(id);}};
 }
@@ -103,6 +103,53 @@ test('the activity view presents actual active ranges and their measured thresho
  assert.ok(frameLabel.textContent.length<=49,'Frame caption must fit the chart instead of running outside its viewBox');
 });
 
+test('the statistics block renders ordinary HTML rows below the interval list',()=>{
+ const doc=document(),analysis=result();
+ renderActivity(doc,analysis,{compact:false});
+ const rows=doc.getElementById('activity-stats').children;
+ assert.equal(rows.length,6,'count, frames, duration, shortest, longest, mean');
+ const labels=rows.map(row=>row.children[0].textContent);
+ const values=rows.map(row=>row.children[1].textContent);
+ assert.match(labels[0],/Merged intervals/);
+ assert.equal(values[0],'2');
+ assert.match(labels[1],/Distinct active source frames/);
+ assert.equal(values[1],'32');
+ assert.match(labels[2],/Derived duration/);
+ assert.match(values[2],/2000(\.0+)? ms from 16 Hz/);
+ assert.match(labels[3],/Shortest interval/);
+ assert.equal(values[3],'16 frames / 1000.0000 ms from sample rate');
+ assert.match(labels[4],/Longest interval/);
+ assert.equal(values[4],'16 frames / 1000.0000 ms from sample rate');
+ assert.match(labels[5],/Mean interval/);
+ assert.equal(values[5],'16 frames / 1000.0000 ms from sample rate');
+ const note=doc.getElementById('activity-stats-note').textContent;
+ assert.match(note,/sample rate/);
+ assert.match(note,/not wall-clock/);
+ assert.match(note,/not.*keying|on-air/i);
+ // Compact layout: the labelled-row structure is unchanged, still HTML, no overflow vector.
+ doc.replaceChildren===undefined; // no-op guard; view must not depend on layout mode for these rows
+ renderActivity(doc,analysis,{compact:true});
+ const compactRows=doc.getElementById('activity-stats').children;
+ assert.equal(compactRows.length,6);
+ assert.equal(compactRows[1].children[1].textContent,'32');
+ const silent=analyseActivityWindows(analyseWindows(new Float64Array(32),{sampleRateHz:16,fftSize:16,windowCount:2}));
+ renderActivity(doc,silent,{compact:false});
+ assert.equal(doc.getElementById('activity-stats').children.length,6,'even the silent input keeps the labelled rows');
+ assert.equal(doc.getElementById('activity-stats').children[0].children[1].textContent,'0');
+ assert.equal(doc.getElementById('activity-stats').children[3].children[1].textContent,'0 frames / 0.0000 ms from sample rate');
+ assert.match(doc.getElementById('activity-stats-note').textContent,/No active interval/);
+});
+
+test('invalid statistics input throws without touching the rendered accepted result',()=>{
+ const doc=document(),analysis=result();
+ renderActivity(doc,analysis,{compact:false});
+ const before=doc.getElementById('activity-stats').children.map(row=>row.textContent);
+ assert.throws(()=>renderActivity(doc,null,{compact:false}));
+ assert.throws(()=>renderActivity(doc,{rows:analysis.rows,ranges:'broken',sampleRateHz:analysis.sampleRateHz},{compact:false}));
+ const after=doc.getElementById('activity-stats').children.map(row=>row.textContent);
+ assert.deepEqual(after,before,'a rejected render leaves the accepted statistics block unchanged');
+});
+
 test('activity CSV exports only computed runs plus real frame unions and newlines',()=>{
  const csv=serializeActivityRunsCsv(result());
  const rows=csv.trimEnd().split('\n');
@@ -113,6 +160,30 @@ test('activity CSV exports only computed runs plus real frame unions and newline
  assert.match(csv,/threshold_ratio/);
  const quiet=analyseActivityWindows(analyseWindows(new Float64Array(16),{sampleRateHz:16,fftSize:16,windowCount:1}));
  assert.equal(serializeActivityRunsCsv(quiet).trimEnd().split('\n').length,1);
+});
+
+test('the interval statistics use a separate stats CSV that keeps the interval CSV untouched',()=>{
+ const csv=serializeActivityRunsCsv(result());
+ const rows=csv.trimEnd().split('\n');
+ assert.equal(rows.length,3,'the original interval CSV keeps exactly its two computed runs and header');
+ assert.match(rows[0],/^run_index,start_frame/);
+ assert.doesNotMatch(csv,/^#/,'the interval CSV gains no comment header block');
+ const statsCsv=serializeActivityIntervalStatsCsv(result());
+ const statRows=statsCsv.trimEnd().split('\n');
+ assert.equal(statRows.length,2,'a stats header plus one bounded summary row');
+ assert.match(statRows[0],/^model,interval_count,active_source_frames,active_duration_seconds,shortest_interval_source_frames,longest_interval_source_frames,mean_interval_source_frames,shortest_interval_seconds,longest_interval_seconds,mean_interval_seconds,sample_rate_hz,threshold_ratio$/);
+ const values=statRows[1].split(',');
+ assert.deepEqual(values.slice(0,3),['bounded-interval-statistics','2','32']);
+ assert.ok(Math.abs(Number(values[3])-2)<1e-9);
+ assert.deepEqual(values.slice(4,7),['16','16','16']);
+ assert.ok(Math.abs(Number(values[9])-1)<1e-9,'mean interval seconds is derived from the sample rate');
+ assert.equal(values[10],'16');
+ assert.equal(values[11],'0.2');
+ assert.match(statsCsv,/\n$/,'the stats CSV ends with a plain newline');
+ const quiet=analyseActivityWindows(analyseWindows(new Float64Array(16),{sampleRateHz:16,fftSize:16,windowCount:1}));
+ const quietRows=serializeActivityIntervalStatsCsv(quiet).trimEnd().split('\n');
+ assert.equal(quietRows.length,2);
+ assert.deepEqual(quietRows[1].split(',').slice(1,4),['0','0','0']);
 });
 
 test('responsive layout controller queues observer work and shares measured column layout',async()=>{
@@ -184,8 +255,11 @@ test('actual page exposes activity controls and imports the bounded modules',()=
  assert.match(html,/createActivityLayoutController/);
  assert.doesNotMatch(html,/innerWidth\s*<\s*640/);
  assert.doesNotMatch(view,/innerWidth/);
- for(const id of ['activity-panel','activity-ratio','activity-summary','activity-envelope','activity-ranges','activity-note','export-activity-csv'])assert.match(html,new RegExp(`id="${id}"`));
+ for(const id of ['activity-panel','activity-ratio','activity-summary','activity-envelope','activity-ranges','activity-note','activity-stats','activity-stats-note','export-activity-csv'])assert.match(html,new RegExp(`id="${id}"`));
+ assert.match(html,/activity-interval-stats\.csv/,'the page offers the separate bounded statistics CSV');
  assert.match(html,/001-core\/wave\.mjs/);
  assert.match(html,/002-activity\/activity\.mjs/);
  assert.match(html,/002-activity\/activity-view\.mjs/);
+ assert.match(html,/PROTOTYPE 0\.9/,'the page header carries the 0.9 prototype marker');
+ assert.match(html,/benchtrace\.prototype\.9/,'the JSON export uses the 0.9 schema');
 });

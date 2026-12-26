@@ -2,7 +2,7 @@
   "schema": "benchtrace.rms-activity-core.1",
   "source": "Synthetic silence-to-tone PCM16; no radio, microphone or recording evidence",
   "file": "samples/rms-intervals-silence-tone.wav",
-  "prototype": "benchtrace.prototype.6",
+  "prototype": "benchtrace.prototype.9",
   "fileBytes": 2092,
   "channels": 1,
   "sampleRateHz": 16000,
@@ -22,6 +22,26 @@
     "activeSourceFrameCount": 512,
     "activeDurationSeconds": 0.032,
     "activeWindowSampleCount": 512,
+    "intervalStatistics": {
+      "model": "bounded-interval-statistics",
+      "status": "computed",
+      "intervalCount": 1,
+      "activeSourceFrameCount": 512,
+      "activeDurationSeconds": 0.032,
+      "intervalLengthsSourceFrames": [
+        512
+      ],
+      "shortestIntervalSourceFrames": 512,
+      "longestIntervalSourceFrames": 512,
+      "meanIntervalSourceFrames": 512,
+      "shortestIntervalSeconds": 0.032,
+      "longestIntervalSeconds": 0.032,
+      "meanIntervalSeconds": 0.032,
+      "sampleRateHz": 16000,
+      "thresholdRatio": 0.2,
+      "limitations": "Interval count, distinct source frames and length summaries are computed from the merged active ranges; every duration is source-frame count divided by the file sample rate (sample-rate arithmetic, not wall-clock timing) and is not a calibrated, microphone, keying or on-air measurement."
+    },
+    "intervalsSampleRateArithmetic": true,
     "ranges": [
       {
         "rangeIndex": 0,

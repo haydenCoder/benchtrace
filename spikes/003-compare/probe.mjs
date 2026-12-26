@@ -32,7 +32,7 @@ multi.comparisons.forEach((row,index)=>{row.comparisonFileName=[names[1500],name
 const report={schema:'benchtrace.multi-comparison-core.1',
  source:'Four deterministic synthetic PCM16 tones; no radio, microphone or recording evidence',
  files:Object.values(names),
- prototype:'benchtrace.prototype.8',sampleRateHz,frameCount:parsed[names[1000]].frameCount,
+ prototype:'benchtrace.prototype.9',sampleRateHz,frameCount:parsed[names[1000]].frameCount,
  acceptedPeakHz:accepted.frequencyHz,
  comparisons:multi.comparisons.map(row=>({comparisonIndex:row.comparisonIndex,comparisonFileName:row.comparisonFileName,status:row.status,comparisonPeakHz:row.pair.comparisonPeakHz,worstBin:row.worstBin,worstFrequencyHz:row.worstFrequencyHz,worstMagnitudeDb:row.worstMagnitudeDb,worstSign:row.worstSign})),
  csvBytes:Buffer.byteLength(serializeMultiComparisonCsv(multi)),

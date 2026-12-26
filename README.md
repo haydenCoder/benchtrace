@@ -4,7 +4,13 @@ A static browser workbench for inspecting bounded integer-PCM WAV files. It read
 
 ## Current status
 
-Research prototype 0.8.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+Research prototype 0.9.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+
+## 0.9.0 interval statistics summary
+
+The 0.6 RMS activity panel now ends with a bounded statistics block for the accepted active intervals: the count of merged intervals, the total distinct active source frames, the derived duration, and the shortest, longest and mean interval length, plus the relative threshold used. Every length is the merged range's source-frame count, and every duration is that count divided by the file sample rate (sample-rate arithmetic, not wall-clock timing); they are not measured interval timing, keying durations, microphone events or on-air evidence. Overlapped statistics always describe the merged union, so a merged range of 28 distinct frames reports 28, never the 32 included window samples. Silent input keeps the six labelled rows with zeros and an explicit no-interval note. The block renders as ordinary HTML labelled rows below the interval list, readable at the measured 390 px viewport with no page overflow, and invalid threshold or WAV input retains the previously accepted statistics unchanged.
+
+The interval statistics are exported three ways: they appear in the accepted JSON under the bounded `intervalStatistics` key, `npm run probe:activity` records them in `docs/evidence/rms-activity-core.json`, and a separate real `benchtrace-channel-N-activity-interval-stats.csv` download (one summary row) joins the unchanged interval CSV, whose existing header and rows stay byte-compatible so the CSV parser tests keep passing. The JSON export schema is `benchtrace.prototype.9`. Synthetic PCM analysis only: no RF, radio reception, calibrated voltage, microphone capture, on-air timing or hardware behavior is claimed anywhere in this feature.
 
 ## 0.8.0 bounded multi-file spectral comparison
 
