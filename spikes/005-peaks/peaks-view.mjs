@@ -61,12 +61,14 @@ export function renderSpectralPeaks(doc,peaks,options={}){
  attribute(svg,{viewBox:`0 0 ${compact?400:800} 210`,'data-layout':compact?'compact':'standard',role:'img',
   'aria-label':'Computed spectral peak table bars, normalized to the accepted file peak; color and height are calculations, not a calibrated measurement'});
  const top=20,bottom=186,zeroY=176,plotHeight=140;
- for(const tick of [1,0.5,0]){
+ // Compact drops the 0.5 tick: at 17 px CSS text the label would collide
+ // with the first halved bar, and every value still stays labelled 0 to 1.
+ for(const tick of compact?[1,0]:[1,0.5,0]){
   const y=zeroY-tick*plotHeight;
   svg.appendChild(drawAttribute(svgElement(doc,'line'),{x1:55,y1:y,x2:749,y2:y,class:'grid'}));
   svg.appendChild(drawAttribute(svgElement(doc,'text',tick===0?'0':String(tick)),{x:8,y:y+4,class:'small'}));
  }
- const caption=compact?'Peak rows, normalized to file peak':'Top computed peak bins, normalized to the accepted file peak';
+ const caption=compact?'Peak rows vs file peak':'Top computed peak bins, normalized to the accepted file peak';
  svg.appendChild(drawAttribute(svgElement(doc,'text',caption),{x:compact?110:220,y:16,class:'small'}));
  if(peaks.status==='computed'){
   const count=Math.max(1,peaks.peakCount),step=694/count,barWidth=Math.max(0.15,step*0.45);

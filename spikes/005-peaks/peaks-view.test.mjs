@@ -78,7 +78,9 @@ test('compact geometry halves x coordinates and keeps captions inside the 400-un
  assert.equal(Number(bars[0].attributes.width),694/5*0.45/2);
  assert.ok(Number(bars[0].attributes.x)<(55+694)/2,'compact bars stay inside the halved plot');
  const captions=svg.children.filter(e=>e.tagName==='text').map(e=>e.textContent);
- assert.ok(captions.includes('Peak rows, normalized to file peak'));
+ assert.ok(captions.includes('Peak rows vs file peak'),'the compact caption must fit the 400-unit chart');
+ assert.ok(!captions.includes('0.5'),'compact drops the 0.5 tick so the label cannot collide with the first bar');
+ assert.ok(captions.includes('Bin indices; not calibrated'));
  assert.ok(captions.every(text=>text.length<=46),'compact captions must fit the 400-unit chart');
  for(const text of svg.children.filter(e=>e.tagName==='text'))assert.ok(Number(text.attributes.x)<390,'compact text renders inside the 400-unit viewBox');
  renderSpectralPeaks(doc,peaks(),{compact:false});
