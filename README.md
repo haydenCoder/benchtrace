@@ -4,7 +4,13 @@ A static browser workbench for inspecting bounded integer-PCM WAV files. It read
 
 ## Current status
 
-Research prototype 0.9.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+Research prototype 0.10.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+
+## 0.10.0 bounded spectral peak table
+
+The accepted spectrum now gains a bounded peak table: the top N non-DC bins (1 to 20 rows, default 5) of the existing Hann DFT, ranked by computed power, each row reporting bin index, sample-rate-derived frequency, power normalized to the accepted file's own peak bin, and relative dB versus that peak (10 log10 of the ratio). Bin 0 is the mean-subtraction residue and is never ranked; bins at or below the 1e-18 residue threshold are never claimed; equal powers keep the smaller bin index so the table is deterministic. A silent analysis returns an explicit insufficient-energy status with zero rows and null peak metadata rather than inventing a tone. Every frequency is bin times frequency-step sample arithmetic, not calibrated frequency estimation, an RF carrier or radio reception.
+
+The table renders as an ordinary HTML ranked table that resolves into labelled fields at narrow widths, plus an SVG bar overview normalized to the file peak with bounded compact geometry below the measured narrow column widths. Rows export three ways: a real `benchtrace-channel-N-spectral-peaks.csv` download (one row per claimed peak; a status-only result emits exactly the header), the bounded `spectralPeakTable` key in the accepted JSON (schema `benchtrace.prototype.10`), and `npm run probe:peaks` records the bundled 1000 Hz tone's five-row result in `docs/evidence/spectral-peaks-core.json`, where rank 1 is bin 32 at 1000 Hz with normalized power 1 and 0 dB and the adjacent Hann bins 31 and 33 land near -6 dB. An invalid row count or invalid WAV input retains the previously accepted table unchanged. `docs/images/spectral-peaks-desktop.png` and `spectral-peaks-mobile.png` are actual browser captures of the live deployed page for the bundled synthetic tone; the measured 390 px viewport reports no horizontal page overflow. Synthetic PCM analysis only: no RF, radio reception, calibrated voltage, microphone capture, on-air timing or hardware behavior is claimed anywhere in this feature. These are sample-level analytical results, not an installation, receiver, calibrated instrument or hardware trial.
 
 ## 0.9.0 interval statistics summary
 
@@ -28,7 +34,7 @@ Only two synthetic mono PCM16 fixtures ship for this feature: `spectral-compare-
 
 The panel reports per-file peak bins, the two bounded extremes and the per-bin compared entries, with a split above/below-zero bar view and a real `benchtrace-spectrum-comparison.csv` download. Invalid or mismatched comparison files (non-WAV, wrong sample rate, oversize, unsupported PCM) show an error and retain the previously accepted source and its earlier comparison, exactly as the other bounded analyses do. The comparison input appears only after a source is accepted, is a standard labelled file input, and the chart uses the same measured-column compact geometry as the 0.6 activity chart at narrow widths. Captions were repositioned after a measured 390 px review found caption/tick collisions; a follow-up measurement shows no text overlap and no page overflow. `docs/images/spectral-comparison-desktop.png` and `spectral-comparison-mobile.png` are actual browser captures of the two-tone synthetic comparison. `npm run probe:compare` regenerates both fixtures and `docs/evidence/spectral-comparison-core.json`. The JSON export schema is `benchtrace.prototype.7`. These are sample-level numerical results, not an installation, receiver, calibrated instrument or hardware trial.
 
-## 0.6.0 bounded RMS activity ranges
+## 0.6.0 bounded RMS activity ranges (historical section; the suite has since grown past 32 cases)
 
 The new activity panel uses the accepted temporal windows, including their source-frame bounds. It computes each window's RMS from real normalized PCM samples only, then compares `measuredRms >= thresholdRatio * maximumRms`. The browser gate is a selectable 1–100% of the maximum measured window RMS. A window above the gate is a computed threshold interval, not a detected Morse symbol, exact on/off transition, microphone timing measurement or on-air event.
 
@@ -88,9 +94,9 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/` and use a bundled synthetic fixture or select your own supported file. The **silence/tone activity test** uses the 0.6 RMS-range analysis; the existing mono, stereo-delay and changing-tone fixtures exercise the earlier analyses. Serve over HTTP because the application imports ES modules; opening `index.html` with a `file://` URL is not the supported launch procedure.
 
-`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs 32 node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, stereo channel selection, bounded correlation, constant-signal rejection, and invalid input.
+`npm run probe` regenerates the deterministic sample and displays its computed measurements. `npm test` currently runs 71 node:test cases covering valid chunk handling, PCM formats, measurements, spectrum behavior, stereo channel selection, bounded correlation, constant-signal rejection, and invalid input.
 
-The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, stereo-delay comparison, the correct selected-channel waveform, actual CSV/JSON downloads with 512-point correlation data, invalid lag/WAV recovery, and desktop/mobile layouts. Captures are in `docs/images/`; real downloads are retained under `docs/evidence/`. These browser checks are not included in the 32-test command; it also covers temporal transitions, partial-window/DC boundaries, and direct-DFT equivalence.
+The live-page checks used real Chromium file selection, computed SVG output, an actual CSV download, invalid-file recovery, stereo-delay comparison, the correct selected-channel waveform, actual CSV/JSON downloads with 512-point correlation data, invalid lag/WAV recovery, and desktop/mobile layouts. Captures are in `docs/images/`; real downloads are retained under `docs/evidence/`. These browser checks are not included in the 71-test command; it also covers temporal transitions, partial-window/DC boundaries, and direct-DFT equivalence.
 
 ## Boundaries
 

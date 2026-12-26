@@ -1,0 +1,59 @@
+{
+  "schema": "benchtrace.spectral-peaks-core.1",
+  "source": "Synthetic single-tone PCM16; no radio, microphone or recording evidence",
+  "file": "samples/spectral-compare-1000hz.wav",
+  "prototype": "benchtrace.prototype.10",
+  "fileBytes": 1068,
+  "channels": 1,
+  "sampleRateHz": 16000,
+  "frameCount": 512,
+  "peakBin": 32,
+  "peakFrequencyHz": 1000,
+  "requestedPeakCount": 5,
+  "peakCount": 5,
+  "peaks": [
+    {
+      "rank": 1,
+      "bin": 32,
+      "frequencyHz": 1000,
+      "power": 4079.725181969036,
+      "normalizedPower": 1,
+      "relativeDb": 0
+    },
+    {
+      "rank": 2,
+      "bin": 31,
+      "frequencyHz": 968.75,
+      "power": 1025.9197277825685,
+      "normalizedPower": 0.2514678518829593,
+      "relativeDb": -5.99517528072246
+    },
+    {
+      "rank": 3,
+      "bin": 33,
+      "frequencyHz": 1031.25,
+      "power": 1025.9196141834761,
+      "normalizedPower": 0.2514678240381689,
+      "relativeDb": -5.995175761612538
+    },
+    {
+      "rank": 4,
+      "bin": 34,
+      "frequencyHz": 1062.5,
+      "power": 0.0017519439946922905,
+      "normalizedPower": 4.294269629815441e-7,
+      "relativeDb": -63.67110690438962
+    },
+    {
+      "rank": 5,
+      "bin": 30,
+      "frequencyHz": 937.5,
+      "power": 0.0017516467071320603,
+      "normalizedPower": 4.2935409347515085e-7,
+      "relativeDb": -63.67184392168555
+    }
+  ],
+  "csvHeader": "rank,bin,frequency_hz,power_normalized_adc_squared,normalized_power,relative_db,peak_bin,peak_frequency_hz,status",
+  "csvRows": 6,
+  "limitations": "Per-bin normalized power and relative dB from the accepted synthetic PCM spectrum; not calibrated voltage, RF power, radio reception, microphone capture or on-air evidence."
+}

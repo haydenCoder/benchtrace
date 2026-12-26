@@ -2,7 +2,7 @@
   "schema": "benchtrace.rms-activity-core.1",
   "source": "Synthetic silence-to-tone PCM16; no radio, microphone or recording evidence",
   "file": "samples/rms-intervals-silence-tone.wav",
-  "prototype": "benchtrace.prototype.9",
+  "prototype": "benchtrace.prototype.10",
   "fileBytes": 2092,
   "channels": 1,
   "sampleRateHz": 16000,
