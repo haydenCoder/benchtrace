@@ -17,7 +17,9 @@
  #peak-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #peak-table tbody{display:grid;gap:10px}
  #peak-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px;border:1px solid #3e4b42;background:#101c17}
- #peak-table td{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;min-width:0;border:0;padding:.2rem 0;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+ /* Full-width stacked fields: the 390 px label column is too narrow for
+    "NORMALIZED POWER" side-by-side, so every field takes the whole card row. */
+ #peak-table td{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;border:0;padding:.2rem 0;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
  #peak-table td::before{content:attr(data-label);color:#91b99e;font-size:.7rem;text-transform:uppercase;letter-spacing:.01em}
  #peak-table td:last-child{grid-column:1 / -1}
 }
