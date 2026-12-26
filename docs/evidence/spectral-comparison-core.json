@@ -1,0 +1,30 @@
+{
+  "schema": "benchtrace.spectral-comparison-core.1",
+  "source": "Two deterministic synthetic PCM16 tones; no radio, microphone or recording evidence",
+  "files": [
+    "samples/spectral-compare-1000hz.wav",
+    "samples/spectral-compare-1500hz.wav"
+  ],
+  "prototype": "benchtrace.prototype.7",
+  "fileBytes": [
+    1068,
+    1068
+  ],
+  "sampleRateHz": 16000,
+  "frameCount": 512,
+  "acceptedPeakHz": 1000,
+  "comparisonPeakHz": 1500,
+  "maxPositiveDelta": {
+    "bin": 32,
+    "frequencyHz": 1000,
+    "deltaDb": 100
+  },
+  "maxNegativeDelta": {
+    "bin": 48,
+    "frequencyHz": 1500,
+    "deltaDb": -100
+  },
+  "binCount": 257,
+  "status": "computed",
+  "limitations": "Per-bin relative-dB differences between two synthetic PCM spectra, each referenced to its own plotted maximum; not calibrated voltage, RF power, propagation or on-air evidence."
+}

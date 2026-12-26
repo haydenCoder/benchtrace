@@ -4,7 +4,15 @@ A static browser workbench for inspecting bounded integer-PCM WAV files. It read
 
 ## Current status
 
-Research prototype 0.6.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+Research prototype 0.7.0. The core and browser workflows have been exercised with deterministic synthetic fixtures. This is not a claim of a completed ten-hour project, calibrated instrument performance, radio reception, or approved reward hours.
+
+## 0.7.0 dual-file spectral comparison
+
+A second, optional comparison WAV can be loaded after a valid source has been accepted. Both files are analysed with the unchanged bounded Hann DFT, and the new comparison view reports each bin's relative-dB difference, with each file referenced to its own plotted maximum so a pure amplitude change does not dominate. Extremes are labelled largest positive and largest negative difference; a difference is a computed ratio of two synthetic spectra, not a calibrated dBm value, propagation figure, interference measurement or on-air check.
+
+Only two synthetic mono PCM16 fixtures ship for this feature: `spectral-compare-1000hz.wav` and `spectral-compare-1500hz.wav`, each 512 frames at 16 kHz with a half-scale 1000 Hz or 1500 Hz tone. Comparing them puts the largest positive difference at bin 32 (1000 Hz) and the largest negative at bin 48 (1500 Hz), both at the bounded ±100 dB window of the existing spectrum plot. Comparison requires one shared sample rate and equal bin counts; silent input returns an explicit insufficient-energy status without inventing a difference. Bin 0 is the mean-subtraction residue and is never claimed as an extreme. A bounded first-frames sample-difference trace is also computed for mono pairs and exported in the analysis JSON.
+
+The panel reports per-file peak bins, the two bounded extremes and the per-bin compared entries, with a split above/below-zero bar view and a real `benchtrace-spectrum-comparison.csv` download. Invalid or mismatched comparison files (non-WAV, wrong sample rate, oversize, unsupported PCM) show an error and retain the previously accepted source and its earlier comparison, exactly as the other bounded analyses do. The comparison input appears only after a source is accepted, is a standard labelled file input, and the chart uses the same measured-column compact geometry as the 0.6 activity chart at narrow widths. Captions were repositioned after a measured 390 px review found caption/tick collisions; a follow-up measurement shows no text overlap and no page overflow. `docs/images/spectral-comparison-desktop.png` and `spectral-comparison-mobile.png` are actual browser captures of the two-tone synthetic comparison. `npm run probe:compare` regenerates both fixtures and `docs/evidence/spectral-comparison-core.json`. The JSON export schema is `benchtrace.prototype.7`. These are sample-level numerical results, not an installation, receiver, calibrated instrument or hardware trial.
 
 ## 0.6.0 bounded RMS activity ranges
 
