@@ -95,6 +95,7 @@ export function renderActivity(document,analysis,options={}){
  svg.appendChild(drawAttribute(svgElement(document,'text',compact?'Frames; RMS, not calibrated':'Frame indices; RMS bars, not calibrated amplitude'),{x:220,y:141,class:'small'}));
  document.getElementById('activity-panel').hidden=false;
  $('export-activity-csv').disabled=analysis.ranges.length===0;
+ $('export-activity-stats-csv').disabled=analysis.ranges.length===0;
  if(analysis.status==='zero-energy-input')$('activity-note').textContent='Every measured window RMS is zero, so no active range is claimed. These are source samples, not physical silence or off-air state.';
  else $('activity-note').textContent=`These threshold-selected PCM intervals are not precise keying or on/off transition times, Morse timing, microphone timing or on-air events. Overlapping active intervals are merged before source-frame duration is reported; zero-padded samples never enter RMS. Color distinguishes the computed relative RMS threshold, not calibrated electrical or RF power.${analysis.completeInputCoverage?'':' This selected-window analysis does not cover the entire recording.'}`;
 }

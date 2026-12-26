@@ -14,7 +14,7 @@ class Element {
  setAttribute(name,value){this.attributes[name]=String(value);}
 }
 function document(){
- const ids=['activity-panel','activity-summary','activity-ranges','activity-note','activity-envelope','activity-stats','activity-stats-note','export-activity-csv'];
+ const ids=['activity-panel','activity-summary','activity-ranges','activity-note','activity-envelope','activity-stats','activity-stats-note','export-activity-csv','export-activity-stats-csv'];
  const nodes=new Map(ids.map(id=>[id,new Element('div',id)]));
  return {defaultView:{innerWidth:1440},createElement:tag=>new Element(tag),createElementNS:(ns,tag)=>new Element(tag),getElementById:id=>{if(!nodes.has(id))throw new Error('missing '+id);return nodes.get(id);}};
 }
@@ -126,6 +126,7 @@ test('the statistics block renders ordinary HTML rows below the interval list',(
  assert.match(note,/sample rate/);
  assert.match(note,/not wall-clock/);
  assert.match(note,/not.*keying|on-air/i);
+ assert.equal(doc.getElementById('export-activity-stats-csv').disabled,false,'the accepted statistics enable the separate stats CSV download');
  // Compact layout: the labelled-row structure is unchanged, still HTML, no overflow vector.
  doc.replaceChildren===undefined; // no-op guard; view must not depend on layout mode for these rows
  renderActivity(doc,analysis,{compact:true});
